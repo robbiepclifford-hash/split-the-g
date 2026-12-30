@@ -357,6 +357,23 @@
       filter: brightness(1.06);
     }
 
+    .btn-icon {
+      width: 17px;
+      height: 17px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .btn-primary.btn-copied {
+      background: linear-gradient(180deg, #5cc081 0%, var(--emerald) 100%);
+      color: #0b1610;
+      box-shadow: 0 8px 24px rgba(77, 168, 112, 0.28);
+    }
+
     .btn-secondary {
       background: rgba(244, 234, 215, 0.07);
       color: var(--cream);
@@ -873,7 +890,11 @@
 
         <div class="verdict-pills" id="verdict-pills"></div>
 
-        <button class="btn btn-primary" id="btn-share">Share to WhatsApp</button>
+        <button class="btn btn-primary" id="btn-share">
+          <svg class="btn-icon" id="icon-share" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <svg class="btn-icon hidden" id="icon-check" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <span id="btn-share-label">Share</span>
+        </button>
         <div class="btn-row">
           <button class="btn btn-secondary btn-sm" id="btn-verdict-practice">Practice Glass</button>
           <button class="btn btn-secondary btn-sm" id="btn-verdict-home">Taproom</button>
@@ -3241,9 +3262,33 @@
     }
 
     /* =========================================================================
-       MODULE 9: SHARE SERVICE — WhatsApp Card Formatting & Native Share API
+       MODULE 9: SHARE SERVICE — Platform-Smart Sharing & Score Card Formatting
        ========================================================================= */
     class ShareService {
+      static isMobileDevice() {
+        if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
+          return navigator.userAgentData.mobile;
+        }
+        return (
+          /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') ||
+          (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+        );
+      }
+
+      /** Returns the public playable URL when hosted (omits local/preview origins) */
+      static getShareUrl() {
+        try {
+          const { protocol, hostname, origin, pathname } = window.location;
+          if (protocol !== 'https:' && protocol !== 'http:') return '';
+          if (!hostname || hostname === 'localhost' || hostname === '127.0.0.1' || hostname.endsWith('.local')) {
+            return '';
+          }
+          return `${origin}${pathname}`;
+        } catch {
+          return '';
+        }
+      }
+
       static formatResultText(result, streak, isPractice) {
         const dirText =
           result.absErrorMm === 0
@@ -3274,11 +3319,44 @@
         if (!isPractice && streak > 0) {
           lines.push(`🔥 Streak: ${streak}`);
         }
+        const url = ShareService.getShareUrl();
+        if (url) {
+          lines.push(url);
+        }
         return lines.join('\n');
       }
 
+      static async copyToClipboard(text) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const copied = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (copied) return 'copied';
+        } catch {
+          // Fall through to async Clipboard API
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return 'copied';
+          } catch {
+            // Clipboard access denied
+          }
+        }
+        return 'failed';
+      }
+
       static async share(text) {
-        if (navigator.share) {
+        // Use the native share sheet on mobile; on desktop copy silently to clipboard
+        // to avoid intrusive OS share dialogs.
+        if (ShareService.isMobileDevice() && typeof navigator.share === 'function') {
           try {
             await navigator.share({ text });
             return 'shared';
@@ -3286,27 +3364,7 @@
             if (err && err.name === 'AbortError') return 'cancelled';
           }
         }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          try {
-            await navigator.clipboard.writeText(text);
-            return 'copied';
-          } catch {
-            // Fall through to legacy copy
-          }
-        }
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          return 'copied';
-        } catch {
-          return 'failed';
-        }
+        return ShareService.copyToClipboard(text);
       }
     }
 
@@ -3326,6 +3384,7 @@
       #activeGlass;
       #lastFrameTime = 0;
       #toastTimer = null;
+      #shareFeedbackTimer = null;
 
       #dom = {};
 
@@ -3352,7 +3411,6 @@
         this.#syncSoundUI();
         this.#syncTaproomUI();
 
-        // Show concise rules once on first-ever visit
         if (!this.#storage.hasSeenRules()) {
           this.#openModal('modal-rules');
           this.#storage.markRulesSeen();
@@ -3398,6 +3456,9 @@
           verdictDir: byId('verdict-dir'),
           verdictPills: byId('verdict-pills'),
           btnShare: byId('btn-share'),
+          btnShareLabel: byId('btn-share-label'),
+          iconShare: byId('icon-share'),
+          iconCheck: byId('icon-check'),
           btnVerdictPractice: byId('btn-verdict-practice'),
           btnVerdictHome: byId('btn-verdict-home'),
           practicePicker: byId('practice-picker'),
@@ -3447,9 +3508,9 @@
           const stats = this.#storage.getStats();
           const text = ShareService.formatResultText(snap.result, stats.currentStreak, snap.isPractice);
           const outcome = await ShareService.share(text);
-          if (outcome === 'copied') this.#showToast('Score card copied to clipboard!');
-          else if (outcome === 'shared') this.#showToast('Pint shared!');
-          else if (outcome === 'failed') this.#showToast('Could not copy score card.');
+          if (outcome === 'copied') this.#flashShareButton('Copied!');
+          else if (outcome === 'shared') this.#flashShareButton('Shared!');
+          else if (outcome === 'failed') this.#showToast('Could not copy result.');
         });
 
         this.#dom.btnInputMode.addEventListener('click', () => {
@@ -3558,6 +3619,7 @@
 
       #populateVerdictUI(result, isPractice) {
         const d = this.#dom;
+        this.#resetShareButton();
         d.verdictRank.textContent = result.rankTitle;
         d.verdictSub.textContent = result.rankNote;
         d.verdictMm.textContent = `${result.absErrorMm.toFixed(1)} mm`;
@@ -3681,6 +3743,25 @@
         toast.classList.add('visible');
         clearTimeout(this.#toastTimer);
         this.#toastTimer = setTimeout(() => toast.classList.remove('visible'), 2300);
+      }
+
+      #flashShareButton(label) {
+        const d = this.#dom;
+        d.btnShare.classList.add('btn-copied');
+        d.iconShare.classList.add('hidden');
+        d.iconCheck.classList.remove('hidden');
+        d.btnShareLabel.textContent = label;
+        clearTimeout(this.#shareFeedbackTimer);
+        this.#shareFeedbackTimer = setTimeout(() => this.#resetShareButton(), 2200);
+      }
+
+      #resetShareButton() {
+        const d = this.#dom;
+        clearTimeout(this.#shareFeedbackTimer);
+        d.btnShare.classList.remove('btn-copied');
+        d.iconShare.classList.remove('hidden');
+        d.iconCheck.classList.add('hidden');
+        d.btnShareLabel.textContent = 'Share';
       }
 
       #loop(now) {
