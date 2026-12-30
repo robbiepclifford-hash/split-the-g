@@ -1,0 +1,3708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0908" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="A daily Irish stout pouring and tilt-to-drink precision challenge. Vary the glass, pour the pint, split the G." />
+  <meta property="og:title" content="Split the G — Daily Pint Challenge" />
+  <meta property="og:description" content="Tilt to pour, wait for the surge, take one single gulp, and land the bottom of the cream dead-centre on the G." />
+  <meta property="og:type" content="website" />
+  <title>Split the G — Daily</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-obsidian: #0b0908;
+      --bg-mahogany: #16110e;
+      --bg-card: rgba(26, 20, 16, 0.88);
+      --bg-card-solid: #1a1410;
+      --border-brass: rgba(212, 163, 89, 0.24);
+      --border-brass-strong: rgba(212, 163, 89, 0.55);
+      --cream: #f4ead7;
+      --cream-muted: #b9aa94;
+      --cream-dim: #7b6e5e;
+      --brass: #d4a359;
+      --brass-bright: #ecc37c;
+      --amber: #c27834;
+      --emerald: #4da870;
+      --crimson: #c74f45;
+      --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --shadow-card: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: var(--cream);
+      font-family: var(--font-sans);
+      overscroll-behavior: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 35%, rgba(74, 44, 22, 0.28) 0%, rgba(11, 9, 8, 0) 70%),
+        radial-gradient(circle at 50% 100%, rgba(212, 163, 89, 0.08) 0%, rgba(11, 9, 8, 0) 55%),
+        var(--bg-obsidian);
+    }
+
+    /* Fullscreen Interactive Canvas Stage */
+    #game-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #game-canvas:active {
+      cursor: grabbing;
+    }
+
+    /* Top Persistent Header */
+    .top-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+      pointer-events: none;
+    }
+
+    .top-bar > * {
+      pointer-events: auto;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(20, 15, 12, 0.72);
+      border: 1px solid var(--border-brass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--brass-bright), #9a6c2d);
+      color: #120c08;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .brand-text {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+
+    .brand-day {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--brass);
+    }
+
+    .icon-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-brass);
+      background: rgba(20, 15, 12, 0.72);
+      color: var(--cream);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.14s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-brass-strong);
+      background: rgba(38, 28, 20, 0.88);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .icon-btn.hidden {
+      display: none;
+    }
+
+    .icon-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.9;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Overlay Screens */
+    .screen {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: calc(68px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .screen.active .interactive {
+      pointer-events: auto;
+    }
+
+    /* Taproom Start Screen */
+    #screen-taproom {
+      justify-content: space-between;
+    }
+
+    .taproom-header {
+      text-align: center;
+      margin-top: 6px;
+      max-width: 360px;
+    }
+
+    .taproom-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--brass);
+      margin-bottom: 6px;
+    }
+
+    .taproom-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(32px, 8vw, 42px);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      color: var(--cream);
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.7);
+    }
+
+    .taproom-sub {
+      margin: 8px 0 0;
+      font-size: 14px;
+      color: var(--cream-muted);
+      line-height: 1.45;
+    }
+
+    .taproom-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-brass);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .glass-spec-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(244, 234, 215, 0.08);
+    }
+
+    .glass-spec-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cream-dim);
+      margin-bottom: 3px;
+    }
+
+    .glass-spec-name {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    .glass-spec-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--brass);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .glass-spec-note {
+      font-size: 12.5px;
+      color: var(--cream-muted);
+      line-height: 1.4;
+      margin: -6px 0 14px;
+    }
+
+    .streak-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(11, 9, 8, 0.52);
+      border: 1px solid rgba(244, 234, 215, 0.06);
+      font-size: 12px;
+      color: var(--cream-muted);
+    }
+
+    .streak-strip strong {
+      color: var(--cream);
+      font-family: var(--font-mono);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 15px 18px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.14s ease, filter 0.18s ease, background-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.975);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, var(--brass-bright) 0%, var(--brass) 100%);
+      color: #140e09;
+      box-shadow: 0 8px 24px rgba(212, 163, 89, 0.28);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      background: rgba(244, 234, 215, 0.07);
+      color: var(--cream);
+      border: 1px solid rgba(244, 234, 215, 0.16);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(244, 234, 215, 0.12);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-sm {
+      padding: 11px 12px;
+      font-size: 13px;
+    }
+
+    /* Gameplay HUD Overlay */
+    #screen-bar {
+      justify-content: space-between;
+      padding-bottom: calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .hud-cue {
+      margin-top: 4px;
+      text-align: center;
+      max-width: 340px;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(16, 12, 9, 0.72);
+      border: 1px solid rgba(212, 163, 89, 0.24);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .hud-cue.highlight {
+      border-color: var(--brass-bright);
+    }
+
+    .hud-phase {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--brass);
+    }
+
+    .hud-instruction {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--cream);
+      margin-top: 2px;
+    }
+
+    .hud-bottom-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .mode-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--cream-muted);
+      background: rgba(20, 15, 12, 0.76);
+      border: 1px solid rgba(244, 234, 215, 0.12);
+      border-radius: var(--radius-pill);
+      padding: 5px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .mode-chip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    .mode-chip.drag .dot {
+      background: var(--brass);
+    }
+
+    /* Verdict Screen */
+    #screen-verdict {
+      justify-content: flex-end;
+    }
+
+    .verdict-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-brass);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .verdict-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .verdict-rank {
+      font-family: var(--font-display);
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--cream);
+    }
+
+    .verdict-sub {
+      font-size: 12.5px;
+      color: var(--cream-muted);
+      margin-top: 4px;
+    }
+
+    .verdict-mm-badge {
+      flex-shrink: 0;
+      text-align: right;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: rgba(11, 9, 8, 0.7);
+      border: 1px solid var(--border-brass);
+    }
+
+    .verdict-mm-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--brass-bright);
+      line-height: 1;
+    }
+
+    .verdict-mm-dir {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cream-muted);
+      margin-top: 3px;
+    }
+
+    .verdict-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(244, 234, 215, 0.07);
+      border: 1px solid rgba(244, 234, 215, 0.12);
+      color: var(--cream);
+    }
+
+    .pill.gold {
+      background: rgba(212, 163, 89, 0.14);
+      border-color: rgba(212, 163, 89, 0.36);
+      color: var(--brass-bright);
+    }
+
+    .pill.warn {
+      background: rgba(199, 79, 69, 0.15);
+      border-color: rgba(199, 79, 69, 0.38);
+      color: #f0958d;
+    }
+
+    /* Practice Glass Picker */
+    .practice-bar {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(244, 234, 215, 0.09);
+    }
+
+    .practice-bar.hidden {
+      display: none;
+    }
+
+    .practice-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cream-dim);
+      margin-bottom: 8px;
+    }
+
+    .glass-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+
+    .glass-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .glass-chip {
+      flex: 0 0 auto;
+      border: 1px solid rgba(244, 234, 215, 0.14);
+      background: rgba(11, 9, 8, 0.65);
+      color: var(--cream-muted);
+      border-radius: var(--radius-pill);
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .glass-chip.selected,
+    .glass-chip:hover {
+      border-color: var(--brass);
+      color: var(--cream);
+      background: rgba(212, 163, 89, 0.16);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(6, 4, 3, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background: var(--bg-card-solid);
+      border: 1px solid var(--border-brass);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      transform: translateY(12px) scale(0.98);
+      transition: transform 0.22s ease;
+    }
+
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 21px;
+      color: var(--cream);
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 234, 215, 0.16);
+      background: transparent;
+      color: var(--cream-muted);
+      font-size: 18px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .rule-item {
+      display: grid;
+      grid-template-columns: 30px 1fr;
+      gap: 10px;
+      align-items: start;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--cream-muted);
+    }
+
+    .rule-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(212, 163, 89, 0.14);
+      border: 1px solid var(--border-brass);
+      color: var(--brass-bright);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+
+    .rule-item strong {
+      color: var(--cream);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(11, 9, 8, 0.65);
+      border: 1px solid rgba(244, 234, 215, 0.08);
+      text-align: center;
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--brass-bright);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cream-dim);
+      margin-top: 3px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(244, 234, 215, 0.04);
+      font-size: 12.5px;
+      color: var(--cream-muted);
+    }
+
+    .history-row strong {
+      color: var(--cream);
+      font-family: var(--font-mono);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      top: calc(64px + env(safe-area-inset-top));
+      left: 50%;
+      z-index: 60;
+      transform: translate(-50%, -14px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--cream);
+      color: #140e09;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game-canvas" aria-label="Split the G Pint Glass"></canvas>
+
+    <!-- Persistent Top Chrome -->
+    <header class="top-bar">
+      <div class="brand-pill" id="brand-pill">
+        <span class="brand-mark">G</span>
+        <span class="brand-text">Split the G</span>
+        <span class="brand-day" id="header-day">#1</span>
+      </div>
+
+      <div class="icon-group">
+        <button class="icon-btn hidden" id="btn-rezero" title="Recalibrate upright angle" aria-label="Recalibrate upright angle">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-sound" title="Toggle sound" aria-label="Toggle sound">
+          <svg id="icon-sound-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-stats" title="Statistics" aria-label="Statistics">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-rules" title="How to play" aria-label="How to play">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Screen 1: The Taproom (Start) -->
+    <section class="screen active" id="screen-taproom" aria-label="Taproom Start Screen">
+      <div class="taproom-header">
+        <div class="taproom-eyebrow" id="taproom-date-label">DAILY PINT #1</div>
+        <h1 class="taproom-title">Split the G</h1>
+        <p class="taproom-sub">Same tap, same gulp every day — only the glass changes. Tilt to pour, wait for the surge, take one gulp.</p>
+      </div>
+
+      <div class="taproom-card interactive">
+        <div class="glass-spec-row">
+          <div>
+            <div class="glass-spec-label">Today's Glass</div>
+            <div class="glass-spec-name" id="taproom-glass-name">Classic Tulip</div>
+          </div>
+          <div class="glass-spec-meta" id="taproom-glass-meta">568 ml · 160 mm</div>
+        </div>
+        <p class="glass-spec-note" id="taproom-glass-note">Narrow base, wide upper belly right above the G.</p>
+
+        <div class="streak-strip">
+          <span>Streak: <strong id="taproom-streak">0</strong></span>
+          <span>Best: <strong id="taproom-best">—</strong></span>
+          <span id="taproom-status">Unplayed</span>
+        </div>
+
+        <button class="btn btn-primary" id="btn-pull-pint">Pull Today's Pint</button>
+
+        <div class="btn-row hidden" id="taproom-played-actions">
+          <button class="btn btn-secondary btn-sm" id="btn-view-verdict">Today's Verdict</button>
+          <button class="btn btn-secondary btn-sm" id="btn-start-practice">Practice Mode</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 2: The Bar (Live Gameplay HUD) -->
+    <section class="screen" id="screen-bar" aria-label="Bar Gameplay">
+      <div class="hud-cue" id="hud-cue">
+        <div class="hud-phase" id="hud-phase">PHASE 1 · FIRST POUR</div>
+        <div class="hud-instruction" id="hud-instruction">Tilt left (~35°) to pour to the mark</div>
+      </div>
+
+      <div class="hud-bottom-meta interactive">
+        <button class="mode-chip" id="btn-input-mode" title="Switch between motion tilt and touch drag">
+          <span class="dot"></span>
+          <span id="input-mode-label">Motion Tilt</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Screen 3: The Verdict (Zoomed Caliper & Share) -->
+    <section class="screen" id="screen-verdict" aria-label="Verdict Screen">
+      <div class="verdict-card interactive">
+        <div class="verdict-top">
+          <div>
+            <div class="verdict-rank" id="verdict-rank">Certified Barman</div>
+            <div class="verdict-sub" id="verdict-sub">Cream settled dead-on the crossbar.</div>
+          </div>
+          <div class="verdict-mm-badge">
+            <div class="verdict-mm-val" id="verdict-mm">0.0 mm</div>
+            <div class="verdict-mm-dir" id="verdict-dir">DEAD ON</div>
+          </div>
+        </div>
+
+        <div class="verdict-pills" id="verdict-pills"></div>
+
+        <button class="btn btn-primary" id="btn-share">Share to WhatsApp</button>
+        <div class="btn-row">
+          <button class="btn btn-secondary btn-sm" id="btn-verdict-practice">Practice Glass</button>
+          <button class="btn btn-secondary btn-sm" id="btn-verdict-home">Taproom</button>
+        </div>
+
+        <div class="practice-bar hidden" id="practice-picker">
+          <div class="practice-label">Pick a glass for unranked practice</div>
+          <div class="glass-chips" id="glass-chips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rules Modal -->
+    <div class="modal-backdrop" id="modal-rules" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="rules-title">House Rules</h2>
+          <button class="close-btn" data-close-modal="modal-rules" aria-label="Close">&times;</button>
+        </div>
+        <ol class="rule-list">
+          <li class="rule-item">
+            <span class="rule-num">1</span>
+            <div><strong>Tilt Left to Pour:</strong> Angle the glass around <strong>35° left</strong> to pour smoothly to the fill mark. Too upright splashes and builds a thick Bishop's Collar.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-num">2</span>
+            <div><strong>Wait &amp; Top Up:</strong> Let the nitrogen surge settle for 1.5 seconds, then gently tilt left to dome the cream right at the rim without spilling.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-num">3</span>
+            <div><strong>Tilt Right — One Gulp:</strong> Tilt right past <strong>18°</strong> to drink. Steeper tilt drinks faster. Straightening back upright locks your attempt permanently.</div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-num">4</span>
+            <div><strong>Account for the Creep:</strong> The <strong>bottom of the cream</strong> counts. Over 1.2 seconds of settling, the cream line creeps slightly upward—stop a hair below the G to nail 0.0 mm.</div>
+          </li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- Stats Modal -->
+    <div class="modal-backdrop" id="modal-stats" role="dialog" aria-modal="true" aria-labelledby="stats-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 class="modal-title" id="stats-title">Pint Ledger</h2>
+          <button class="close-btn" data-close-modal="modal-stats" aria-label="Close">&times;</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val" id="stat-played">0</div>
+            <div class="stat-label">Pints Pulled</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-streak">0</div>
+            <div class="stat-label">Current Streak</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-best">—</div>
+            <div class="stat-label">Best Split</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="stat-avg">—</div>
+            <div class="stat-label">Avg Error</div>
+          </div>
+        </div>
+        <div class="practice-label">Recent Daily Splits</div>
+        <div class="history-list" id="stats-history"></div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script type="module">
+    'use strict';
+
+    /* =========================================================================
+       MODULE 1: CONFIG — Immutable Domain, Physics & Scoring Constants
+       ========================================================================= */
+    const Config = Object.freeze({
+      LAUNCH_EPOCH: '2026-12-17', // Yields #14 on 2026-12-30
+      STORAGE_KEY: 'split_the_g_v1',
+      SCHEMA_VERSION: 1,
+
+      // Fixed-timestep physics (120Hz) for refresh-rate independence
+      FIXED_DT: 1 / 120,
+      MAX_FRAME_DT: 0.05,
+
+      // Tilt & Hysteresis Thresholds (degrees; negative = left pour, positive = right drink)
+      POUR_ENTER_DEG: -16,
+      POUR_EXIT_DEG: -8,
+      POUR_EXIT_GRACE_S: 0.12,
+      TOPUP_ENTER_DEG: -12,
+      TOPUP_EXIT_DEG: -6,
+      POUR_OPTIMAL_DEG: -35,
+      POUR_SWEET_TOLERANCE_DEG: 7,
+
+      DRINK_ENTER_DEG: 18,
+      DRINK_EXIT_DEG: 8,
+      DRINK_EXIT_GRACE_S: 0.15,
+      MAX_EFFECTIVE_TILT_DEG: 40,
+      CALIBRATION_CLAMP_DEG: 10,
+      EMA_TAU_S: 0.06,
+
+      // Consistent Daily Physics Rates (ml/s) — ONLY the glass varies!
+      FIRST_POUR_RATE_ML_S: 108,
+      TOPUP_RATE_ML_S: 44,
+      DRINK_MIN_RATE_ML_S: 46,
+      DRINK_MAX_RATE_ML_S: 118,
+
+      // Foam & Spill Coefficients
+      BASE_FOAM_RATIO: 0.105,
+      SPLASH_FOAM_COEFF: 0.00048,
+      TOPUP_FOAM_RATIO: 0.16,
+      FIRST_POUR_MIN_FILL: 0.62,
+      FIRST_POUR_TARGET_FILL: 0.76,
+      TOPUP_MIN_LOCK_FILL: 0.94,
+      DOME_ALLOWANCE_RATIO: 0.025,
+      MIN_SIP_ML: 14,
+
+      // Phase Durations
+      SURGE_DURATION_S: 1.5,
+      SETTLE_DURATION_S: 1.2,
+      ZOOM_DURATION_S: 0.85,
+
+      // Viscous Stout Slosh Harmonic Oscillator
+      SLOSH_ZETA: 0.28,
+      SLOSH_OMEGA: 14.0,
+
+      // Rank Scoring Tiers (ordered by absolute mm error)
+      RANKS: Object.freeze([
+        { maxMm: 0.5, title: 'Certified Barman', note: 'Pure velvet. Put that on the wall.', tone: 'gold' },
+        { maxMm: 1.5, title: 'Cream of the Crop', note: 'Tidy gulp — respectable work.', tone: 'gold' },
+        { maxMm: 3.5, title: 'Fair Effort', note: 'Close enough to argue at the bar.', tone: 'neutral' },
+        { maxMm: 7.0, title: 'Chancing Your Arm', note: 'You would not be getting a free pint for that.', tone: 'neutral' },
+      ]),
+    });
+
+    /** Utility math helpers kept pure and side-effect free */
+    const MathUtil = Object.freeze({
+      clamp: (v, lo, hi) => Math.max(lo, Math.min(hi, v)),
+      lerp: (a, b, t) => a + (b - a) * t,
+      smoothstep: (edge0, edge1, x) => {
+        const t = MathUtil.clamp((x - edge0) / (edge1 - edge0), 0, 1);
+        return t * t * (3 - 2 * t);
+      },
+      easeOutCubic: (t) => 1 - Math.pow(1 - MathUtil.clamp(t, 0, 1), 3),
+      easeInOutCubic: (t) => {
+        const x = MathUtil.clamp(t, 0, 1);
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      },
+      degToRad: (d) => (d * Math.PI) / 180,
+      radToDeg: (r) => (r * 180) / Math.PI,
+    });
+
+    /* =========================================================================
+       MODULE 2: DAILY SEED SERVICE — Local Calendar & Deterministic Epoch PRNG
+       ========================================================================= */
+    class DailySeedService {
+      static getLocalDateKey(date = new Date()) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      static getDayNumber(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const [ey, em, ed] = Config.LAUNCH_EPOCH.split('-').map(Number);
+        const current = Date.UTC(y, m - 1, d);
+        const epoch = Date.UTC(ey, em - 1, ed);
+        return Math.max(1, Math.floor((current - epoch) / 86400000) + 1);
+      }
+
+      static getPreviousDateKey(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        const prev = new Date(y, m - 1, d - 1);
+        return DailySeedService.getLocalDateKey(prev);
+      }
+
+      static #fnv1a(str) {
+        let h = 0x811c9dc5;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 0x01000193);
+        }
+        return h >>> 0;
+      }
+
+      static #mulberry32(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      /**
+       * Selects today's glass index using epoch-based Fisher-Yates shuffles so
+       * every player gets the exact same glass per day with zero back-to-back repeats.
+       */
+      static pickDailyGlassIndex(dayNumber, rosterSize) {
+        const zeroIdx = Math.max(0, dayNumber - 1);
+        const epoch = Math.floor(zeroIdx / rosterSize);
+        const slot = zeroIdx % rosterSize;
+
+        const buildEpochOrder = (ep) => {
+          const arr = Array.from({ length: rosterSize }, (_, i) => i);
+          const rng = DailySeedService.#mulberry32(DailySeedService.#fnv1a(`split-the-g-epoch-${ep}`));
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(rng() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+          return arr;
+        };
+
+        const order = buildEpochOrder(epoch);
+        if (epoch > 0) {
+          const prevOrder = buildEpochOrder(epoch - 1);
+          const prevLast = prevOrder[rosterSize - 1];
+          if (order[0] === prevLast && rosterSize > 1) {
+            [order[0], order[1]] = [order[1], order[0]];
+          }
+        }
+        return order[slot];
+      }
+    }
+
+    /* =========================================================================
+       MODULE 3: GLASS CATALOG & PARAMETRIC GEOMETRY LUT
+       ========================================================================= */
+    class GlassProfile {
+      #lutSize = 256;
+      #volumeLut;
+      #area2DLut;
+      #interiorPoly;
+      #totalArea2D;
+
+      constructor(spec) {
+        this.id = spec.id;
+        this.name = spec.name;
+        this.note = spec.note;
+        this.capacityMl = spec.capacityMl;
+        this.heightMm = spec.heightMm;
+        this.gTargetNorm = spec.gTargetNorm; // Exact normalized height [0..1] of G crossbar
+        this.hasHandle = Boolean(spec.hasHandle);
+        this.stemHeightNorm = spec.stemHeightNorm || 0;
+        this.dimpled = Boolean(spec.dimpled);
+        this.radiusFn = spec.radiusFn; // Returns normalized half-width relative to interior height
+
+        this.#buildLuts();
+        this.#buildInteriorPolygon();
+      }
+
+      /** Evaluates interior half-width in normalized units (where interior height = 1.0) */
+      radiusAt(yNorm) {
+        return this.radiusFn(MathUtil.clamp(yNorm, 0, 1));
+      }
+
+      /** Precomputes exact 3D rotational volume LUT and 2D upright cross-section area LUT */
+      #buildLuts() {
+        const N = this.#lutSize;
+        const rawVol = new Float64Array(N + 1);
+        const rawArea = new Float64Array(N + 1);
+        const dy = 1 / N;
+
+        for (let i = 1; i <= N; i++) {
+          const y0 = (i - 1) * dy;
+          const y1 = i * dy;
+          const ym = (y0 + y1) * 0.5;
+          const r0 = this.radiusAt(y0);
+          const rm = this.radiusAt(ym);
+          const r1 = this.radiusAt(y1);
+
+          // Simpson's rule for 3D disk volume and 2D cross-section area
+          rawVol[i] = rawVol[i - 1] + (Math.PI * dy / 6) * (r0 * r0 + 4 * rm * rm + r1 * r1);
+          rawArea[i] = rawArea[i - 1] + (2 * dy / 6) * (r0 + 4 * rm + r1);
+        }
+
+        const totalRawVol = rawVol[N] || 1;
+        this.#volumeLut = new Float64Array(N + 1);
+        this.#area2DLut = new Float64Array(N + 1);
+
+        for (let i = 0; i <= N; i++) {
+          this.#volumeLut[i] = (rawVol[i] / totalRawVol) * this.capacityMl;
+          this.#area2DLut[i] = rawArea[i];
+        }
+        this.#totalArea2D = rawArea[N];
+      }
+
+      /** Generates a closed CCW polygon of the interior cavity in Y-up normalized units */
+      #buildInteriorPolygon() {
+        const steps = 32;
+        const pts = [];
+        // Right wall from bottom (0) to rim (1)
+        for (let i = 0; i <= steps; i++) {
+          const y = i / steps;
+          pts.push({ x: this.radiusAt(y), y });
+        }
+        // Left wall from rim (1) down to bottom (0)
+        for (let i = steps; i >= 0; i--) {
+          const y = i / steps;
+          pts.push({ x: -this.radiusAt(y), y });
+        }
+        this.#interiorPoly = pts;
+      }
+
+      get interiorPoly() {
+        return this.#interiorPoly;
+      }
+
+      get totalArea2D() {
+        return this.#totalArea2D;
+      }
+
+      /** Exact upright volume (ml) at normalized height h in [0..1] */
+      volumeAtHeight(hNorm) {
+        const clamped = MathUtil.clamp(hNorm, 0, 1);
+        const f = clamped * this.#lutSize;
+        const idx = Math.min(this.#lutSize - 1, Math.floor(f));
+        const frac = f - idx;
+        return MathUtil.lerp(this.#volumeLut[idx], this.#volumeLut[idx + 1], frac);
+      }
+
+      /** Exact 2D upright cross-section area at normalized height h in [0..1] */
+      area2DAtHeight(hNorm) {
+        const clamped = MathUtil.clamp(hNorm, 0, 1);
+        const f = clamped * this.#lutSize;
+        const idx = Math.min(this.#lutSize - 1, Math.floor(f));
+        const frac = f - idx;
+        return MathUtil.lerp(this.#area2DLut[idx], this.#area2DLut[idx + 1], frac);
+      }
+
+      /** Binary-search inverse of 3D volume LUT: volume (ml) -> normalized upright height [0..1] */
+      heightAtVolume(volMl) {
+        if (volMl <= 0) return 0;
+        if (volMl >= this.capacityMl) return 1;
+
+        let lo = 0;
+        let hi = this.#lutSize;
+        while (lo + 1 < hi) {
+          const mid = (lo + hi) >> 1;
+          if (this.#volumeLut[mid] < volMl) lo = mid;
+          else hi = mid;
+        }
+        const v0 = this.#volumeLut[lo];
+        const v1 = this.#volumeLut[hi];
+        const frac = v1 > v0 ? (volMl - v0) / (v1 - v0) : 0;
+        return (lo + frac) / this.#lutSize;
+      }
+
+      /**
+       * Computes the exact world-horizontal surface cut height yCut (in Y-up rotated space
+       * around pivot y=0.5) such that the clipped polygon area below yCut equals targetArea.
+       */
+      solveTiltedSurfaceY(targetArea, angleRad) {
+        if (targetArea <= 1e-6) return -1;
+        if (targetArea >= this.#totalArea2D - 1e-6) return 2;
+
+        const cosA = Math.cos(angleRad);
+        const sinA = Math.sin(angleRad);
+        const pivotY = 0.5;
+        const poly = this.#interiorPoly;
+        const len = poly.length;
+
+        // Rotate polygon clockwise by angleRad around (0, 0.5) in Y-up coordinates
+        const rot = new Array(len);
+        let minY = Infinity;
+        let maxY = -Infinity;
+        for (let i = 0; i < len; i++) {
+          const px = poly[i].x;
+          const py = poly[i].y - pivotY;
+          const rx = px * cosA + py * sinA;
+          const ry = -px * sinA + py * cosA + pivotY;
+          rot[i] = { x: rx, y: ry };
+          if (ry < minY) minY = ry;
+          if (ry > maxY) maxY = ry;
+        }
+
+        // Binary search 11 iterations (~0.05% precision)
+        let lo = minY;
+        let hi = maxY;
+        for (let iter = 0; iter < 11; iter++) {
+          const mid = (lo + hi) * 0.5;
+          const area = GlassProfile.#clippedAreaBelow(rot, mid);
+          if (area < targetArea) lo = mid;
+          else hi = mid;
+        }
+        return (lo + hi) * 0.5;
+      }
+
+      /** Sutherland-Hodgman single half-plane clip (y <= yCut) + Shoelace area */
+      static #clippedAreaBelow(poly, yCut) {
+        const out = [];
+        const n = poly.length;
+        for (let i = 0; i < n; i++) {
+          const curr = poly[i];
+          const prev = poly[(i + n - 1) % n];
+          const currIn = curr.y <= yCut;
+          const prevIn = prev.y <= yCut;
+
+          if (currIn !== prevIn) {
+            const t = (yCut - prev.y) / (curr.y - prev.y);
+            out.push({
+              x: prev.x + t * (curr.x - prev.x),
+              y: yCut,
+            });
+          }
+          if (currIn) out.push(curr);
+        }
+
+        const m = out.length;
+        if (m < 3) return 0;
+        let area2 = 0;
+        for (let i = 0; i < m; i++) {
+          const a = out[i];
+          const b = out[(i + 1) % m];
+          area2 += a.x * b.y - b.x * a.y;
+        }
+        return Math.abs(area2) * 0.5;
+      }
+    }
+
+    /** Roster of 7 distinct pub glasses — varying ONLY shape & capacity */
+    const GlassCatalog = (() => {
+      const specs = [
+        {
+          id: 'classic_tulip',
+          name: 'Classic Tulip',
+          note: 'Narrow base swelling into a wide upper belly right around the G.',
+          capacityMl: 568,
+          heightMm: 160,
+          gTargetNorm: 0.72,
+          radiusFn: (y) => {
+            const base = 0.165 + 0.082 * y;
+            const belly = 0.044 * Math.sin(Math.pow(y, 1.35) * Math.PI);
+            const rimTaper = y > 0.8 ? -0.018 * MathUtil.smoothstep(0.8, 1.0, y) : 0;
+            return base + belly + rimTaper;
+          },
+        },
+        {
+          id: 'conical_pint',
+          name: 'Straight Conical',
+          note: 'Predictable linear pub taper — the pure baseline test.',
+          capacityMl: 568,
+          heightMm: 158,
+          gTargetNorm: 0.73,
+          radiusFn: (y) => 0.175 + 0.092 * y,
+        },
+        {
+          id: 'nonic_pint',
+          name: 'The Nonic',
+          note: 'Classic grip bulge near the rim slows your initial drop, then catches you out.',
+          capacityMl: 568,
+          heightMm: 154,
+          gTargetNorm: 0.71,
+          radiusFn: (y) => {
+            const taper = 0.18 + 0.075 * y;
+            const bulge = 0.032 * Math.exp(-Math.pow((y - 0.82) / 0.11, 2));
+            return taper + bulge;
+          },
+        },
+        {
+          id: 'tall_pilsner',
+          name: 'Tall Pilsner',
+          note: 'Slender flute silhouette — the liquid level plummets faster than your wrist expects.',
+          capacityMl: 500,
+          heightMm: 184,
+          gTargetNorm: 0.74,
+          radiusFn: (y) => 0.118 + 0.086 * Math.pow(y, 0.85),
+        },
+        {
+          id: 'dimpled_tankard',
+          name: 'Dimpled Tankard',
+          note: 'Wide, squat, and heavy — forgiving vertical drop speed per gulp.',
+          capacityMl: 568,
+          heightMm: 134,
+          gTargetNorm: 0.70,
+          hasHandle: true,
+          dimpled: true,
+          radiusFn: (y) => 0.275 + 0.028 * Math.sin(y * Math.PI) - 0.01 * y,
+        },
+        {
+          id: 'belgian_chalice',
+          name: 'Stemmed Chalice',
+          note: 'Broad upper bowl holds deceptive volume above the crossbar.',
+          capacityMl: 450,
+          heightMm: 146,
+          gTargetNorm: 0.69,
+          stemHeightNorm: 0.24,
+          radiusFn: (y) => {
+            const bowl = 0.13 + 0.175 * Math.sin(Math.pow(y, 0.78) * Math.PI * 0.82);
+            const lip = y > 0.85 ? 0.012 * MathUtil.smoothstep(0.85, 1, y) : 0;
+            return bowl + lip;
+          },
+        },
+        {
+          id: 'half_pint',
+          name: 'The Half-Pint',
+          note: 'Wildcard glass. Half the volume — blink mid-gulp and you are past the G.',
+          capacityMl: 284,
+          heightMm: 128,
+          gTargetNorm: 0.71,
+          radiusFn: (y) => {
+            const base = 0.155 + 0.072 * y;
+            const swell = 0.036 * Math.sin(Math.pow(y, 1.3) * Math.PI);
+            return base + swell;
+          },
+        },
+      ];
+
+      const profiles = Object.freeze(specs.map((s) => new GlassProfile(s)));
+
+      return Object.freeze({
+        all: () => profiles,
+        count: () => profiles.length,
+        at: (idx) => profiles[idx % profiles.length],
+        byId: (id) => profiles.find((g) => g.id === id) || profiles[0],
+      });
+    })();
+
+    /* =========================================================================
+       MODULE 4: STORAGE REPOSITORY — Encapsulated localStorage Persistence
+       ========================================================================= */
+    class StorageRepository {
+      #state;
+
+      constructor() {
+        this.#state = this.#load();
+      }
+
+      #defaultState() {
+        return {
+          schemaVersion: Config.SCHEMA_VERSION,
+          soundEnabled: true,
+          seenRules: false,
+          lastPlayedDate: null,
+          dailyResult: null,
+          stats: {
+            played: 0,
+            currentStreak: 0,
+            maxStreak: 0,
+            bestAbsMm: null,
+            totalAbsMm: 0,
+            history: [],
+          },
+        };
+      }
+
+      #load() {
+        try {
+          const raw = window.localStorage.getItem(Config.STORAGE_KEY);
+          if (!raw) return this.#defaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || parsed.schemaVersion !== Config.SCHEMA_VERSION) {
+            return this.#defaultState();
+          }
+          return { ...this.#defaultState(), ...parsed, stats: { ...this.#defaultState().stats, ...(parsed.stats || {}) } };
+        } catch {
+          return this.#defaultState();
+        }
+      }
+
+      #save() {
+        try {
+          window.localStorage.setItem(Config.STORAGE_KEY, JSON.stringify(this.#state));
+        } catch {
+          // Gracefully ignore Private Mode quota errors
+        }
+      }
+
+      getSoundEnabled() {
+        return this.#state.soundEnabled;
+      }
+
+      setSoundEnabled(enabled) {
+        this.#state.soundEnabled = Boolean(enabled);
+        this.#save();
+      }
+
+      hasSeenRules() {
+        return this.#state.seenRules;
+      }
+
+      markRulesSeen() {
+        this.#state.seenRules = true;
+        this.#save();
+      }
+
+      getDailyResult(todayKey) {
+        if (this.#state.dailyResult && this.#state.dailyResult.date === todayKey) {
+          return { ...this.#state.dailyResult };
+        }
+        return null;
+      }
+
+      getStats() {
+        const s = this.#state.stats;
+        return {
+          played: s.played,
+          currentStreak: s.currentStreak,
+          maxStreak: s.maxStreak,
+          bestAbsMm: s.bestAbsMm,
+          avgAbsMm: s.played > 0 ? s.totalAbsMm / s.played : null,
+          history: s.history.slice(0, 10),
+        };
+      }
+
+      recordDailyResult(result) {
+        // Prevent double-counting if already played today
+        if (this.#state.lastPlayedDate === result.date) return;
+
+        const prevKey = DailySeedService.getPreviousDateKey(result.date);
+        const s = this.#state.stats;
+        const continuesStreak = this.#state.lastPlayedDate === prevKey;
+
+        s.played += 1;
+        s.currentStreak = continuesStreak ? s.currentStreak + 1 : 1;
+        s.maxStreak = Math.max(s.maxStreak, s.currentStreak);
+        s.totalAbsMm += result.absErrorMm;
+        s.bestAbsMm = s.bestAbsMm === null ? result.absErrorMm : Math.min(s.bestAbsMm, result.absErrorMm);
+
+        s.history.unshift({
+          date: result.date,
+          dayNumber: result.dayNumber,
+          glassName: result.glassName,
+          absErrorMm: result.absErrorMm,
+          rankTitle: result.rankTitle,
+        });
+        if (s.history.length > 30) s.history.length = 30;
+
+        this.#state.lastPlayedDate = result.date;
+        this.#state.dailyResult = { ...result };
+        this.#save();
+      }
+    }
+
+    /* =========================================================================
+       MODULE 5: AUDIO SYNTHESIZER — Zero-Asset Procedural Web Audio
+       ========================================================================= */
+    class AudioSynthesizer {
+      #ctx = null;
+      #enabled = true;
+      #pourGain = null;
+      #pourFilter = null;
+      #fizzGain = null;
+      #noiseBuffer = null;
+      #lastGulpAt = 0;
+
+      constructor(enabled = true) {
+        this.#enabled = enabled;
+      }
+
+      setEnabled(enabled) {
+        this.#enabled = Boolean(enabled);
+        if (!this.#enabled) {
+          this.setPourLevel(0, 0);
+          this.setFizzLevel(0);
+        }
+      }
+
+      /** Must be invoked inside a direct user click/tap gesture for iOS Safari */
+      unlock() {
+        try {
+          if (!this.#ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.#ctx = new AudioCtx();
+            this.#initContinuousNodes();
+          }
+          if (this.#ctx.state === 'suspended') {
+            this.#ctx.resume().catch(() => {});
+          }
+        } catch {
+          // Audio unavailable
+        }
+      }
+
+      #initContinuousNodes() {
+        const ctx = this.#ctx;
+        // Generate 2 seconds of smooth pink-ish noise buffer
+        const length = ctx.sampleRate * 2;
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < length; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = (b0 + b1 + b2 + white * 0.08) * 1.4;
+        }
+        this.#noiseBuffer = buffer;
+
+        // Pouring stream voice
+        const pourSrc = ctx.createBufferSource();
+        pourSrc.buffer = buffer;
+        pourSrc.loop = true;
+        this.#pourFilter = ctx.createBiquadFilter();
+        this.#pourFilter.type = 'bandpass';
+        this.#pourFilter.frequency.value = 520;
+        this.#pourFilter.Q.value = 1.1;
+        this.#pourGain = ctx.createGain();
+        this.#pourGain.gain.value = 0;
+        pourSrc.connect(this.#pourFilter);
+        this.#pourFilter.connect(this.#pourGain);
+        this.#pourGain.connect(ctx.destination);
+        pourSrc.start();
+
+        // Nitrogen surge fizz voice
+        const fizzSrc = ctx.createBufferSource();
+        fizzSrc.buffer = buffer;
+        fizzSrc.loop = true;
+        const fizzFilter = ctx.createBiquadFilter();
+        fizzFilter.type = 'highpass';
+        fizzFilter.frequency.value = 2600;
+        this.#fizzGain = ctx.createGain();
+        this.#fizzGain.gain.value = 0;
+        fizzSrc.connect(fizzFilter);
+        fizzFilter.connect(this.#fizzGain);
+        this.#fizzGain.connect(ctx.destination);
+        fizzSrc.start();
+      }
+
+      setPourLevel(intensity, fillProgress = 0, splashFactor = 0) {
+        if (!this.#ctx || !this.#pourGain) return;
+        const now = this.#ctx.currentTime;
+        const target = this.#enabled ? MathUtil.clamp(intensity, 0, 1) * 0.22 : 0;
+        this.#pourGain.gain.setTargetAtTime(target, now, 0.04);
+        // Pitch subtly rises as the glass fills, brighter if splashing
+        const freq = 340 + fillProgress * 460 + splashFactor * 520;
+        this.#pourFilter.frequency.setTargetAtTime(freq, now, 0.06);
+      }
+
+      setFizzLevel(intensity) {
+        if (!this.#ctx || !this.#fizzGain) return;
+        const now = this.#ctx.currentTime;
+        const target = this.#enabled ? MathUtil.clamp(intensity, 0, 1) * 0.06 : 0;
+        this.#fizzGain.gain.setTargetAtTime(target, now, 0.08);
+      }
+
+      playGulpPulse(intensity = 0.5) {
+        if (!this.#enabled || !this.#ctx) return;
+        const now = this.#ctx.currentTime;
+        if (now - this.#lastGulpAt < 0.26) return;
+        this.#lastGulpAt = now;
+
+        try {
+          const osc = this.#ctx.createOscillator();
+          const gain = this.#ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(145 + intensity * 35, now);
+          osc.frequency.exponentialRampToValueAtTime(72, now + 0.14);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.11 + intensity * 0.06, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+          osc.connect(gain);
+          gain.connect(this.#ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } catch {
+          // Ignore transient Web Audio errors
+        }
+
+        // Tactile haptic pulse on Android devices (silently no-op on iOS Safari)
+        if (typeof navigator.vibrate === 'function') {
+          try {
+            navigator.vibrate(10);
+          } catch {
+            // Ignored
+          }
+        }
+      }
+
+      playGlassSetDown() {
+        if (!this.#enabled || !this.#ctx) return;
+        const now = this.#ctx.currentTime;
+        try {
+          const osc = this.#ctx.createOscillator();
+          const gain = this.#ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(115, now);
+          osc.frequency.exponentialRampToValueAtTime(48, now + 0.09);
+
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+          osc.connect(gain);
+          gain.connect(this.#ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.11);
+        } catch {
+          // Ignored
+        }
+      }
+
+      playVerdictChime(isGreat) {
+        if (!this.#enabled || !this.#ctx) return;
+        const now = this.#ctx.currentTime;
+        const notes = isGreat ? [440, 554.37, 659.25] : [330, 293.66];
+        notes.forEach((freq, idx) => {
+          try {
+            const osc = this.#ctx.createOscillator();
+            const gain = this.#ctx.createGain();
+            osc.type = 'sine';
+            const t = now + idx * 0.075;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.08, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(gain);
+            gain.connect(this.#ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.38);
+          } catch {
+            // Ignored
+          }
+        });
+      }
+    }
+
+    /* =========================================================================
+       MODULE 6: INPUT CONTROLLER — Gravity-Vector Tilt Fusion & Drag Fallback
+       ========================================================================= */
+    class InputController {
+      #canvas;
+      #mode = 'drag'; // 'motion' | 'drag'
+      #motionSupported = false;
+      #motionActive = false;
+      #motionListenerBound = null;
+
+      // Calibration & Filtering State
+      #gravitySignY = -1; // Auto-calibrated on startup
+      #zeroOffsetDeg = 0;
+      #calibrating = false;
+      #calibSamples = [];
+      #rawAngleDeg = 0;
+      #filteredAngleDeg = 0;
+
+      // Drag / Keyboard Fallback State
+      #isDragging = false;
+      #dragStartX = 0;
+      #dragAngleDeg = 0;
+      #keysDown = new Set();
+
+      #onModeChange;
+
+      constructor(canvas, onModeChange) {
+        this.#canvas = canvas;
+        this.#onModeChange = onModeChange;
+        this.#bindFallbackListeners();
+      }
+
+      get mode() {
+        return this.#mode;
+      }
+
+      get motionAvailable() {
+        return this.#motionActive;
+      }
+
+      get angleDeg() {
+        return this.#filteredAngleDeg;
+      }
+
+      /**
+       * Requests iOS 13+ DeviceMotion permission (must be called inside a user gesture)
+       * and checks whether live accelerometer events are emitting.
+       */
+      async requestMotionAndCalibrate() {
+        if (typeof window.DeviceMotionEvent === 'undefined') {
+          this.#setMode('drag');
+          return false;
+        }
+
+        try {
+          if (typeof window.DeviceMotionEvent.requestPermission === 'function') {
+            const state = await window.DeviceMotionEvent.requestPermission();
+            if (state !== 'granted') {
+              this.#setMode('drag');
+              return false;
+            }
+          }
+        } catch {
+          this.#setMode('drag');
+          return false;
+        }
+
+        this.#attachMotionListener();
+
+        // Wait up to 450ms for the first valid gravity reading (desktop emits none)
+        const gotSignal = await new Promise((resolve) => {
+          const started = performance.now();
+          const check = () => {
+            if (this.#motionSupported) {
+              resolve(true);
+            } else if (performance.now() - started > 450) {
+              resolve(false);
+            } else {
+              requestAnimationFrame(check);
+            }
+          };
+          check();
+        });
+
+        if (gotSignal) {
+          this.#motionActive = true;
+          this.#setMode('motion');
+          this.calibrateNeutral();
+          return true;
+        }
+
+        this.#setMode('drag');
+        return false;
+      }
+
+      toggleMode() {
+        if (this.#mode === 'motion') {
+          this.#setMode('drag');
+        } else if (this.#motionActive) {
+          this.#setMode('motion');
+          this.calibrateNeutral();
+        } else {
+          this.requestMotionAndCalibrate();
+        }
+      }
+
+      calibrateNeutral() {
+        if (this.#mode !== 'motion') return;
+        this.#calibrating = true;
+        this.#calibSamples = [];
+      }
+
+      resetAngle() {
+        this.#dragAngleDeg = 0;
+        this.#isDragging = false;
+        if (this.#mode === 'drag') {
+          this.#rawAngleDeg = 0;
+          this.#filteredAngleDeg = 0;
+        }
+      }
+
+      #setMode(nextMode) {
+        this.#mode = nextMode;
+        if (this.#onModeChange) this.#onModeChange(nextMode, this.#motionActive);
+      }
+
+      #attachMotionListener() {
+        if (this.#motionListenerBound) return;
+        this.#motionListenerBound = (evt) => {
+          const g = evt.accelerationIncludingGravity;
+          if (!g || g.x === null || g.y === null) return;
+          if (Math.abs(g.x) < 0.001 && Math.abs(g.y) < 0.001) return;
+
+          this.#motionSupported = true;
+
+          // Collect 200ms baseline sample to determine axis polarity and wrist offset
+          if (this.#calibrating) {
+            this.#calibSamples.push({ x: g.x, y: g.y });
+            if (this.#calibSamples.length >= 10) {
+              let sx = 0, sy = 0;
+              for (const s of this.#calibSamples) {
+                sx += s.x;
+                sy += s.y;
+              }
+              const avgX = sx / this.#calibSamples.length;
+              const avgY = sy / this.#calibSamples.length;
+              this.#gravitySignY = avgY >= 0 ? 1 : -1;
+              const rawBaseDeg = MathUtil.radToDeg(Math.atan2(-this.#gravitySignY * avgX, this.#gravitySignY * avgY));
+              this.#zeroOffsetDeg = MathUtil.clamp(rawBaseDeg, -Config.CALIBRATION_CLAMP_DEG, Config.CALIBRATION_CLAMP_DEG);
+              this.#calibrating = false;
+            }
+          }
+
+          // Gimbal-lock-free screen-plane roll from gravity vector
+          const rollRad = Math.atan2(-this.#gravitySignY * g.x, this.#gravitySignY * g.y);
+          let rollDeg = MathUtil.radToDeg(rollRad) - this.#zeroOffsetDeg;
+          rollDeg = MathUtil.clamp(rollDeg, -55, 55);
+          if (this.#mode === 'motion') {
+            this.#rawAngleDeg = rollDeg;
+          }
+        };
+        window.addEventListener('devicemotion', this.#motionListenerBound, { passive: true });
+      }
+
+      #bindFallbackListeners() {
+        const el = this.#canvas;
+
+        el.addEventListener('pointerdown', (e) => {
+          if (this.#mode !== 'drag') return;
+          this.#isDragging = true;
+          this.#dragStartX = e.clientX;
+          el.setPointerCapture?.(e.pointerId);
+        });
+
+        el.addEventListener('pointermove', (e) => {
+          if (this.#mode !== 'drag' || !this.#isDragging) return;
+          const dx = e.clientX - this.#dragStartX;
+          // 145px horizontal drag maps smoothly to 42 degrees
+          this.#dragAngleDeg = MathUtil.clamp((dx / 145) * 42, -44, 44);
+        });
+
+        const endDrag = () => {
+          this.#isDragging = false;
+          this.#dragAngleDeg = 0;
+        };
+        el.addEventListener('pointerup', endDrag);
+        el.addEventListener('pointercancel', endDrag);
+
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.#keysDown.add('left');
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.#keysDown.add('right');
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') this.#keysDown.delete('left');
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') this.#keysDown.delete('right');
+        });
+      }
+
+      /** Frame-rate-independent EMA smoothing + drag/keyboard integration */
+      update(dt) {
+        if (this.#mode === 'drag') {
+          let target = this.#dragAngleDeg;
+          if (!this.#isDragging) {
+            if (this.#keysDown.has('left')) target = -35;
+            else if (this.#keysDown.has('right')) target = 30;
+            else target = 0;
+          }
+          this.#rawAngleDeg = target;
+        }
+
+        const alpha = 1 - Math.exp(-dt / Config.EMA_TAU_S);
+        this.#filteredAngleDeg += alpha * (this.#rawAngleDeg - this.#filteredAngleDeg);
+      }
+    }
+
+    /* =========================================================================
+       MODULE 7: PINT SIMULATION — Fixed-Timestep Fluid Physics & Explicit FSM
+       ========================================================================= */
+    const GamePhase = Object.freeze({
+      IDLE_START: 'IDLE_START',
+      POUR_FIRST: 'POUR_FIRST',
+      SURGE_WAIT: 'SURGE_WAIT',
+      POUR_TOPUP: 'POUR_TOPUP',
+      READY_TO_DRINK: 'READY_TO_DRINK',
+      DRINKING: 'DRINKING',
+      SETTLING: 'SETTLING',
+      ZOOM_REVEAL: 'ZOOM_REVEAL',
+      VERDICT: 'VERDICT',
+    });
+
+    class PintSimulation {
+      #glass;
+      #audio;
+      #onPhaseChange;
+      #onComplete;
+
+      #phase = GamePhase.IDLE_START;
+      #accumulator = 0;
+      #phaseTime = 0;
+      #isPractice = false;
+
+      // Liquid Volume State (ml)
+      #stoutMl = 0;
+      #foamMl = 0;
+      #peakFoamMl = 0;
+      #spilledMl = 0;
+      #drunkMl = 0;
+      #splashAccum = 0;
+      #pourSamples = 0;
+
+      // Surge & Settle Cream Creep State
+      #surgeProgress = 0;
+      #creepReserveMl = 0;
+      #settleBaseStoutMl = 0;
+      #settleBaseFoamMl = 0;
+      #lacingTopNorm = 0;
+
+      // Hysteresis & Flow Flags
+      #pouringActive = false;
+      #pourExitTimer = 0;
+      #drinkingActive = false;
+      #drinkExitTimer = 0;
+      #tapRetract = 0; // 0 = tap down, 1 = tap retracted
+      #zoomProgress = 0;
+      #caliperProgress = 0;
+
+      // Damped Harmonic Slosh Oscillator (radians)
+      #sloshAngle = 0;
+      #sloshVel = 0;
+      #prevTiltRad = 0;
+      #tiltDeg = 0;
+
+      // Final Verdict Payload
+      #result = null;
+
+      constructor(glass, audio, { onPhaseChange, onComplete }) {
+        this.#glass = glass;
+        this.#audio = audio;
+        this.#onPhaseChange = onPhaseChange;
+        this.#onComplete = onComplete;
+        this.resetToIdle(glass);
+      }
+
+      get phase() {
+        return this.#phase;
+      }
+
+      get glass() {
+        return this.#glass;
+      }
+
+      get isPractice() {
+        return this.#isPractice;
+      }
+
+      /** Resets to an attractive full preview pint on the Taproom start screen */
+      resetToIdle(glass) {
+        this.#glass = glass;
+        this.#isPractice = false;
+        this.#resetLiquidState();
+        // Display a handsome settled pint on the start backdrop
+        this.#stoutMl = glass.capacityMl * 0.87;
+        this.#foamMl = glass.capacityMl * 0.13;
+        this.#tapRetract = 1;
+        this.#setPhase(GamePhase.IDLE_START);
+      }
+
+      /** Begins a fresh mandatory-pour session */
+      startPour(glass, isPractice = false) {
+        this.#glass = glass;
+        this.#isPractice = isPractice;
+        this.#resetLiquidState();
+        this.#tapRetract = 0;
+        this.#setPhase(GamePhase.POUR_FIRST);
+      }
+
+      /** Restores a completed daily result straight to the zoomed Verdict state */
+      restoreVerdict(glass, savedResult) {
+        this.#glass = glass;
+        this.#isPractice = false;
+        this.#resetLiquidState();
+        const creamBottomNorm = MathUtil.clamp(
+          glass.gTargetNorm + savedResult.signedErrorMm / glass.heightMm,
+          0.08,
+          0.92
+        );
+        const creamThickNorm = 0.095;
+        this.#stoutMl = glass.volumeAtHeight(creamBottomNorm);
+        this.#foamMl = Math.max(8, glass.volumeAtHeight(Math.min(1, creamBottomNorm + creamThickNorm)) - this.#stoutMl);
+        this.#lacingTopNorm = 0.96;
+        this.#tapRetract = 1;
+        this.#zoomProgress = 1;
+        this.#caliperProgress = 1;
+        this.#result = savedResult;
+        this.#setPhase(GamePhase.VERDICT);
+      }
+
+      #resetLiquidState() {
+        this.#stoutMl = 0;
+        this.#foamMl = 0;
+        this.#peakFoamMl = 0;
+        this.#spilledMl = 0;
+        this.#drunkMl = 0;
+        this.#splashAccum = 0;
+        this.#pourSamples = 0;
+        this.#surgeProgress = 0;
+        this.#creepReserveMl = 0;
+        this.#settleBaseStoutMl = 0;
+        this.#settleBaseFoamMl = 0;
+        this.#lacingTopNorm = 0;
+        this.#pouringActive = false;
+        this.#pourExitTimer = 0;
+        this.#drinkingActive = false;
+        this.#drinkExitTimer = 0;
+        this.#zoomProgress = 0;
+        this.#caliperProgress = 0;
+        this.#sloshAngle = 0;
+        this.#sloshVel = 0;
+        this.#prevTiltRad = 0;
+        this.#tiltDeg = 0;
+        this.#result = null;
+        this.#audio.setPourLevel(0);
+        this.#audio.setFizzLevel(0);
+      }
+
+      #setPhase(next) {
+        this.#phase = next;
+        this.#phaseTime = 0;
+        if (this.#onPhaseChange) this.#onPhaseChange(next, this.getSnapshot());
+      }
+
+      /** Public variable-dt tick using internal 120Hz fixed-step accumulator */
+      update(dt, rawTiltDeg) {
+        const safeDt = Math.min(dt, Config.MAX_FRAME_DT);
+        this.#accumulator += safeDt;
+
+        while (this.#accumulator >= Config.FIXED_DT) {
+          this.#step(Config.FIXED_DT, rawTiltDeg);
+          this.#accumulator -= Config.FIXED_DT;
+        }
+      }
+
+      #step(dt, rawTiltDeg) {
+        this.#phaseTime += dt;
+
+        // Clamp visual glass tilt depending on current phase
+        const allowTilt =
+          this.#phase === GamePhase.POUR_FIRST ||
+          this.#phase === GamePhase.POUR_TOPUP ||
+          this.#phase === GamePhase.READY_TO_DRINK ||
+          this.#phase === GamePhase.DRINKING;
+
+        const targetDeg = allowTilt ? MathUtil.clamp(rawTiltDeg, -44, 44) : 0;
+        // Smooth upright return when input is locked (surge, settle, verdict)
+        if (allowTilt) {
+          this.#tiltDeg = targetDeg;
+        } else {
+          this.#tiltDeg += (0 - this.#tiltDeg) * Math.min(1, dt * 10);
+        }
+
+        const tiltRad = MathUtil.degToRad(this.#tiltDeg);
+        const tiltAngularVel = (tiltRad - this.#prevTiltRad) / dt;
+        this.#prevTiltRad = tiltRad;
+
+        // Excite damped harmonic slosh from wrist acceleration
+        const sloshDrive = MathUtil.clamp(-tiltAngularVel * 0.14, -2.5, 2.5);
+        const sloshAccel =
+          sloshDrive -
+          2 * Config.SLOSH_ZETA * Config.SLOSH_OMEGA * this.#sloshVel -
+          Config.SLOSH_OMEGA * Config.SLOSH_OMEGA * this.#sloshAngle;
+        this.#sloshVel += sloshAccel * dt;
+        this.#sloshAngle = MathUtil.clamp(this.#sloshAngle + this.#sloshVel * dt, -0.32, 0.32);
+
+        // Animate tap retraction once pouring phases are complete
+        const wantRetract =
+          this.#phase === GamePhase.IDLE_START ||
+          this.#phase === GamePhase.READY_TO_DRINK ||
+          this.#phase === GamePhase.DRINKING ||
+          this.#phase === GamePhase.SETTLING ||
+          this.#phase === GamePhase.ZOOM_REVEAL ||
+          this.#phase === GamePhase.VERDICT;
+        this.#tapRetract += ((wantRetract ? 1 : 0) - this.#tapRetract) * Math.min(1, dt * 6);
+
+        // Execute FSM phase logic
+        switch (this.#phase) {
+          case GamePhase.POUR_FIRST:
+            this.#stepPourFirst(dt);
+            break;
+          case GamePhase.SURGE_WAIT:
+            this.#stepSurgeWait(dt);
+            break;
+          case GamePhase.POUR_TOPUP:
+            this.#stepPourTopup(dt);
+            break;
+          case GamePhase.READY_TO_DRINK:
+            this.#stepReadyToDrink();
+            break;
+          case GamePhase.DRINKING:
+            this.#stepDrinking(dt);
+            break;
+          case GamePhase.SETTLING:
+            this.#stepSettling(dt);
+            break;
+          case GamePhase.ZOOM_REVEAL:
+            this.#stepZoomReveal(dt);
+            break;
+          default:
+            this.#audio.setPourLevel(0);
+            this.#audio.setFizzLevel(0);
+            break;
+        }
+      }
+
+      #stepPourFirst(dt) {
+        const deg = this.#tiltDeg;
+        const fillFrac = (this.#stoutMl + this.#foamMl) / this.#glass.capacityMl;
+
+        if (!this.#pouringActive) {
+          if (deg <= Config.POUR_ENTER_DEG) {
+            this.#pouringActive = true;
+            this.#pourExitTimer = 0;
+          }
+        } else {
+          if (deg > Config.POUR_EXIT_DEG) {
+            this.#pourExitTimer += dt;
+            if (this.#pourExitTimer >= Config.POUR_EXIT_GRACE_S) {
+              this.#pouringActive = false;
+              this.#pourExitTimer = 0;
+              if (fillFrac >= Config.FIRST_POUR_MIN_FILL) {
+                this.#audio.setPourLevel(0);
+                this.#setPhase(GamePhase.SURGE_WAIT);
+                return;
+              }
+            }
+          } else {
+            this.#pourExitTimer = 0;
+          }
+        }
+
+        if (this.#pouringActive) {
+          // Angle-dependent foam splash penalty: optimal is -35 deg
+          const angleErr = Math.max(0, Math.abs(deg - Config.POUR_OPTIMAL_DEG) - 5);
+          const foamRatio = MathUtil.clamp(
+            Config.BASE_FOAM_RATIO + Config.SPLASH_FOAM_COEFF * angleErr * angleErr,
+            0.09,
+            0.38
+          );
+          const splashNorm = MathUtil.clamp(angleErr / 18, 0, 1);
+
+          const flow = Config.FIRST_POUR_RATE_ML_S * dt;
+          this.#stoutMl += flow * (1 - foamRatio);
+          this.#foamMl += flow * foamRatio;
+          this.#splashAccum += splashNorm * dt;
+          this.#pourSamples += dt;
+
+          // Subtle slosh turbulence while stream impacts liquid
+          this.#sloshVel += (Math.random() - 0.5) * (0.4 + splashNorm * 1.4) * dt * 20;
+
+          const maxFirst = this.#glass.capacityMl * 0.93;
+          if (this.#stoutMl + this.#foamMl >= maxFirst) {
+            this.#pouringActive = false;
+            this.#audio.setPourLevel(0);
+            this.#setPhase(GamePhase.SURGE_WAIT);
+            return;
+          }
+
+          this.#audio.setPourLevel(0.85, fillFrac, splashNorm);
+        } else {
+          this.#audio.setPourLevel(0);
+        }
+      }
+
+      #stepSurgeWait(dt) {
+        this.#surgeProgress = MathUtil.clamp(this.#phaseTime / Config.SURGE_DURATION_S, 0, 1);
+        this.#audio.setPourLevel(0);
+        this.#audio.setFizzLevel(1 - this.#surgeProgress * 0.6);
+
+        if (this.#phaseTime >= Config.SURGE_DURATION_S) {
+          this.#audio.setFizzLevel(0);
+          this.#setPhase(GamePhase.POUR_TOPUP);
+        }
+      }
+
+      #stepPourTopup(dt) {
+        const deg = this.#tiltDeg;
+        const cap = this.#glass.capacityMl;
+        const fillFrac = (this.#stoutMl + this.#foamMl) / cap;
+
+        if (!this.#pouringActive) {
+          if (deg <= Config.TOPUP_ENTER_DEG) {
+            this.#pouringActive = true;
+            this.#pourExitTimer = 0;
+          }
+        } else {
+          if (deg > Config.TOPUP_EXIT_DEG) {
+            this.#pourExitTimer += dt;
+            if (this.#pourExitTimer >= Config.POUR_EXIT_GRACE_S) {
+              this.#pouringActive = false;
+              this.#pourExitTimer = 0;
+              if (fillFrac >= Config.TOPUP_MIN_LOCK_FILL) {
+                this.#lockPintAfterPour();
+                return;
+              }
+            }
+          } else {
+            this.#pourExitTimer = 0;
+          }
+        }
+
+        if (this.#pouringActive) {
+          const flow = Config.TOPUP_RATE_ML_S * dt;
+          this.#stoutMl += flow * (1 - Config.TOPUP_FOAM_RATIO);
+          this.#foamMl += flow * Config.TOPUP_FOAM_RATIO;
+
+          const domeLimit = cap * (1 + Config.DOME_ALLOWANCE_RATIO);
+          if (this.#stoutMl + this.#foamMl > domeLimit) {
+            const overflow = this.#stoutMl + this.#foamMl - domeLimit;
+            this.#spilledMl += overflow;
+            this.#foamMl = Math.max(4, this.#foamMl - overflow);
+          }
+
+          this.#audio.setPourLevel(0.45, Math.min(1, fillFrac), 0.1);
+
+          // Auto-cutoff if heavily spilling so player isn't stuck
+          if (this.#spilledMl > cap * 0.08) {
+            this.#pouringActive = false;
+            this.#lockPintAfterPour();
+          }
+        } else {
+          this.#audio.setPourLevel(0);
+        }
+      }
+
+      #lockPintAfterPour() {
+        this.#audio.setPourLevel(0);
+        this.#peakFoamMl = this.#foamMl;
+        this.#lacingTopNorm = this.#glass.heightAtVolume(this.#stoutMl + this.#foamMl);
+        this.#audio.playGlassSetDown();
+        this.#setPhase(GamePhase.READY_TO_DRINK);
+      }
+
+      #stepReadyToDrink() {
+        if (this.#tiltDeg >= Config.DRINK_ENTER_DEG) {
+          this.#drinkingActive = true;
+          this.#drinkExitTimer = 0;
+          this.#setPhase(GamePhase.DRINKING);
+        }
+      }
+
+      #stepDrinking(dt) {
+        const deg = this.#tiltDeg;
+        const speedNorm = MathUtil.smoothstep(
+          Config.DRINK_ENTER_DEG,
+          Config.MAX_EFFECTIVE_TILT_DEG,
+          deg
+        );
+
+        // Hysteresis check to permanently lock single unbroken gulp
+        if (deg < Config.DRINK_EXIT_DEG) {
+          this.#drinkExitTimer += dt;
+          if (this.#drinkExitTimer >= Config.DRINK_EXIT_GRACE_S && this.#drunkMl >= Config.MIN_SIP_ML) {
+            this.#beginSettling();
+            return;
+          }
+        } else {
+          this.#drinkExitTimer = 0;
+        }
+
+        // Only consume while tilted past exit threshold
+        if (deg >= Config.DRINK_EXIT_DEG) {
+          const gulpRate = MathUtil.lerp(Config.DRINK_MIN_RATE_ML_S, Config.DRINK_MAX_RATE_ML_S, speedNorm);
+          const gulpMl = gulpRate * dt;
+          const totalAvail = this.#stoutMl + this.#foamMl;
+
+          if (totalAvail <= 4) {
+            this.#stoutMl = 0;
+            this.#foamMl = 0;
+            this.#beginSettling();
+            return;
+          }
+
+          // Drinking draws mostly stout from beneath the cream while retaining a velvet head
+          const foamShare = MathUtil.clamp(0.16 * (this.#foamMl / Math.max(1, this.#peakFoamMl)), 0.04, 0.22);
+          const takeFoam = Math.min(this.#foamMl * 0.85, gulpMl * foamShare);
+          const takeStout = Math.min(this.#stoutMl, gulpMl - takeFoam);
+
+          this.#stoutMl = Math.max(0, this.#stoutMl - takeStout);
+          this.#foamMl = Math.max(0, this.#foamMl - takeFoam);
+          this.#drunkMl += takeStout + takeFoam;
+
+          // Accumulate transient surge/turbulence that will visibly creep upward during the 1.2s settle
+          const targetCreepMax = this.#glass.capacityMl * (0.022 + 0.014 * (this.#peakFoamMl / (this.#glass.capacityMl * 0.14)));
+          this.#creepReserveMl = Math.min(
+            targetCreepMax,
+            this.#creepReserveMl + gulpMl * (0.075 + 0.055 * speedNorm)
+          );
+
+          // Tactile audio/haptic gulp pulse
+          this.#audio.playGulpPulse(speedNorm);
+        }
+      }
+
+      #beginSettling() {
+        this.#drinkingActive = false;
+        this.#audio.playGlassSetDown();
+
+        // Kick viscous slosh as glass lands upright on the bar mat
+        this.#sloshVel += 2.35;
+
+        // Suppress stout boundary temporarily by creepReserveMl so it visibly rises during settle
+        const actualCreep = Math.min(this.#creepReserveMl, this.#stoutMl * 0.35, this.#glass.capacityMl * 0.045);
+        this.#creepReserveMl = actualCreep;
+        this.#settleBaseStoutMl = Math.max(0, this.#stoutMl - actualCreep);
+        this.#settleBaseFoamMl = this.#foamMl + actualCreep * 0.65;
+        this.#stoutMl = this.#settleBaseStoutMl;
+        this.#foamMl = this.#settleBaseFoamMl;
+
+        this.#setPhase(GamePhase.SETTLING);
+      }
+
+      #stepSettling(dt) {
+        const progress = MathUtil.clamp(this.#phaseTime / Config.SETTLE_DURATION_S, 0, 1);
+        const eased = MathUtil.easeOutCubic(progress);
+
+        // Cream Creep: micro-bubbles clarify from below, lifting bottom of cream line by ~2.5-4.5mm
+        this.#stoutMl = this.#settleBaseStoutMl + this.#creepReserveMl * eased;
+        this.#foamMl = Math.max(2, this.#settleBaseFoamMl - this.#creepReserveMl * 0.55 * eased);
+
+        this.#audio.setFizzLevel((1 - progress) * 0.75);
+
+        if (this.#phaseTime >= Config.SETTLE_DURATION_S) {
+          this.#audio.setFizzLevel(0);
+          this.#evaluateScore();
+          this.#setPhase(GamePhase.ZOOM_REVEAL);
+        }
+      }
+
+      #stepZoomReveal(dt) {
+        this.#zoomProgress = MathUtil.easeInOutCubic(this.#phaseTime / Config.ZOOM_DURATION_S);
+        this.#caliperProgress = MathUtil.easeOutCubic(
+          (this.#phaseTime - Config.ZOOM_DURATION_S * 0.45) / (Config.ZOOM_DURATION_S * 0.55)
+        );
+
+        if (this.#phaseTime >= Config.ZOOM_DURATION_S) {
+          this.#zoomProgress = 1;
+          this.#caliperProgress = 1;
+          this.#audio.playVerdictChime(this.#result.absErrorMm <= 1.5);
+          this.#setPhase(GamePhase.VERDICT);
+          if (this.#onComplete) this.#onComplete(this.#result, this.#isPractice);
+        }
+      }
+
+      #evaluateScore() {
+        const creamBottomNorm = this.#glass.heightAtVolume(this.#stoutMl);
+        const signedErrorMm = (creamBottomNorm - this.#glass.gTargetNorm) * this.#glass.heightMm;
+        const absErrorMm = Math.round(Math.abs(signedErrorMm) * 10) / 10;
+        const roundedSignedMm = Math.round(signedErrorMm * 10) / 10;
+
+        // Rank evaluation
+        let rankTitle;
+        let rankNote;
+        let rankTone = 'warn';
+        const matched = Config.RANKS.find((r) => absErrorMm <= r.maxMm);
+        if (matched) {
+          rankTitle = matched.title;
+          rankNote = matched.note;
+          rankTone = matched.tone;
+        } else if (roundedSignedMm > 0) {
+          rankTitle = 'Did You Even Sip It?';
+          rankNote = 'Way too timid — take a proper gulp next time.';
+        } else {
+          rankTitle = 'Easy There, Pintman';
+          rankNote = 'Straight past the G and half the alphabet.';
+        }
+
+        // Pour quality evaluation
+        const avgSplash = this.#pourSamples > 0 ? this.#splashAccum / this.#pourSamples : 0;
+        const foamFraction = this.#peakFoamMl / this.#glass.capacityMl;
+        let pourBadge = 'Clean Dome';
+        let pourTone = 'gold';
+        if (this.#spilledMl > 2) {
+          pourBadge = 'Spilled the Pint';
+          pourTone = 'warn';
+        } else if (foamFraction > 0.19 || avgSplash > 0.45) {
+          pourBadge = "Bishop's Collar";
+          pourTone = 'warn';
+        } else if (this.#lacingTopNorm < 0.965) {
+          pourBadge = 'Short Measure';
+          pourTone = 'neutral';
+        }
+
+        const todayKey = DailySeedService.getLocalDateKey();
+        this.#result = {
+          date: todayKey,
+          dayNumber: DailySeedService.getDayNumber(todayKey),
+          glassId: this.#glass.id,
+          glassName: this.#glass.name,
+          absErrorMm,
+          signedErrorMm: roundedSignedMm,
+          rankTitle,
+          rankNote,
+          rankTone,
+          pourBadge,
+          pourTone,
+        };
+      }
+
+      /** Exposes a clean read-only state snapshot for the Renderer & UI */
+      getSnapshot() {
+        const cap = this.#glass.capacityMl;
+        const creamBottomNorm = this.#glass.heightAtVolume(this.#stoutMl);
+        const liquidTopNorm = this.#glass.heightAtVolume(this.#stoutMl + this.#foamMl);
+
+        return {
+          phase: this.#phase,
+          phaseTime: this.#phaseTime,
+          isPractice: this.#isPractice,
+          glass: this.#glass,
+          tiltDeg: this.#tiltDeg,
+          sloshAngle: this.#sloshAngle,
+          stoutMl: this.#stoutMl,
+          foamMl: this.#foamMl,
+          fillFrac: (this.#stoutMl + this.#foamMl) / cap,
+          creamBottomNorm,
+          liquidTopNorm,
+          lacingTopNorm: this.#lacingTopNorm,
+          pouringActive: this.#pouringActive,
+          drinkingActive: this.#drinkingActive,
+          spilledMl: this.#spilledMl,
+          surgeProgress: this.#surgeProgress,
+          tapRetract: this.#tapRetract,
+          zoomProgress: this.#zoomProgress,
+          caliperProgress: this.#caliperProgress,
+          result: this.#result,
+        };
+      }
+    }
+
+    /* =========================================================================
+       MODULE 8: PINT RENDERER — High-DPI Canvas 2D Visual Engine
+       ========================================================================= */
+    class PintRenderer {
+      #canvas;
+      #ctx;
+      #width = 0;
+      #height = 0;
+      #dpr = 1;
+      #bubbles = [];
+      #splashes = [];
+      #time = 0;
+
+      constructor(canvas) {
+        this.#canvas = canvas;
+        this.#ctx = canvas.getContext('2d', { alpha: true });
+        this.#initParticles();
+        this.resize();
+      }
+
+      #initParticles() {
+        // Pre-allocated nitrogen cascade particle pool (zero GC churn per frame)
+        for (let i = 0; i < 90; i++) {
+          this.#bubbles.push({
+            x: (Math.random() - 0.5) * 0.5,
+            y: Math.random(),
+            vy: 0.08 + Math.random() * 0.22,
+            r: 0.8 + Math.random() * 1.7,
+            phase: Math.random() * Math.PI * 2,
+          });
+        }
+        for (let i = 0; i < 24; i++) {
+          this.#splashes.push({
+            x: 0,
+            y: 0,
+            vx: 0,
+            vy: 0,
+            life: 0,
+          });
+        }
+      }
+
+      resize() {
+        const rect = this.#canvas.getBoundingClientRect();
+        this.#width = Math.max(1, rect.width);
+        this.#height = Math.max(1, rect.height);
+        this.#dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.#canvas.width = Math.round(this.#width * this.#dpr);
+        this.#canvas.height = Math.round(this.#height * this.#dpr);
+        this.#ctx.setTransform(this.#dpr, 0, 0, this.#dpr, 0, 0);
+      }
+
+      render(snap, dt) {
+        this.#time += dt;
+        const ctx = this.#ctx;
+        const W = this.#width;
+        const H = this.#height;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // Compute glass layout geometry in screen CSS pixels
+        const glassPxH = MathUtil.clamp(H * 0.43, 230, 360);
+        const cx = W * 0.5;
+        // Slightly higher center on Taproom/Verdict so bottom cards never obscure the G
+        const baseYShift = snap.phase === GamePhase.IDLE_START ? -H * 0.075 : snap.phase === GamePhase.VERDICT ? -H * 0.08 : 0;
+        const glassBottomY = H * 0.69 + baseYShift;
+        const pivotY = glassBottomY - glassPxH * 0.5;
+
+        // Macro camera zoom transform focusing squarely on the G crossbar during reveal
+        const zoom = MathUtil.lerp(1, 2.55, snap.zoomProgress);
+        const gScreenY = glassBottomY - snap.glass.gTargetNorm * glassPxH;
+        const targetFocusY = H * 0.34;
+        const camTx = cx * (1 - zoom);
+        const camTy = targetFocusY - gScreenY * zoom;
+
+        ctx.save();
+        if (snap.zoomProgress > 0.001) {
+          ctx.translate(camTx * snap.zoomProgress, (camTy - 0) * snap.zoomProgress);
+          ctx.scale(zoom, zoom);
+        }
+
+        // 1. Pub coaster / bar mat shadow beneath glass
+        this.#drawBarMat(ctx, cx, glassBottomY, glassPxH, snap.glass);
+
+        // 2. Brass pub tap (retractable top-left)
+        if (snap.tapRetract < 0.99) {
+          this.#drawTapAndStream(ctx, cx, glassBottomY, pivotY, glassPxH, snap, dt);
+        }
+
+        // 3. Pint Glass + Rotated Fluid + Engraved G Emblem
+        const tiltRad = MathUtil.degToRad(snap.tiltDeg);
+        ctx.save();
+        ctx.translate(cx, pivotY);
+        ctx.rotate(tiltRad);
+
+        // Optional tankard handle or chalice stem behind/around glass
+        this.#drawGlassExteriorExtras(ctx, glassPxH, snap.glass);
+
+        // Interior dark cavity backing
+        this.#traceInteriorPath(ctx, glassPxH, snap.glass);
+        ctx.fillStyle = 'rgba(18, 13, 10, 0.58)';
+        ctx.fill();
+
+        // Clipped fluid layers (stout, nitrogen surge, cream head, lacing)
+        this.#drawClippedLiquid(ctx, glassPxH, snap, tiltRad, dt);
+
+        // Glass body walls, punt base, specular reflections & rim ellipse
+        this.#drawGlassShell(ctx, glassPxH, snap.glass, snap.spilledMl > 0.5);
+
+        // Subtle first-pour fill guide mark on glass during pouring
+        if (snap.phase === GamePhase.POUR_FIRST) {
+          this.#drawPourGuideMark(ctx, glassPxH, snap.glass);
+        }
+
+        // Hero vector 'G' emblem (crossbar anchored to exact gTargetNorm!)
+        this.#drawEmblemG(ctx, glassPxH, snap.glass);
+
+        ctx.restore(); // End glass rotation
+
+        // 4. Precision Caliper Overlay during ZOOM_REVEAL & VERDICT
+        if (snap.caliperProgress > 0.01 && snap.result) {
+          this.#drawCaliper(ctx, cx, glassBottomY, glassPxH, snap);
+        }
+
+        ctx.restore(); // End camera zoom
+
+        // 5. Screen-Space Bottom Tilt Arc Gauge (only during active gameplay)
+        const showGauge =
+          snap.phase === GamePhase.POUR_FIRST ||
+          snap.phase === GamePhase.POUR_TOPUP ||
+          snap.phase === GamePhase.READY_TO_DRINK ||
+          snap.phase === GamePhase.DRINKING ||
+          snap.phase === GamePhase.SURGE_WAIT;
+
+        if (showGauge) {
+          this.#drawTiltGauge(ctx, W, H, snap);
+        }
+      }
+
+      #drawBarMat(ctx, cx, bottomY, pxH, glass) {
+        const stemOffset = glass.stemHeightNorm * pxH;
+        const matY = bottomY + stemOffset + 12;
+        const matW = glass.radiusAt(0) * pxH * 2.55;
+
+        const grad = ctx.createRadialGradient(cx, matY, 6, cx, matY, matW);
+        grad.addColorStop(0, 'rgba(0, 0, 0, 0.72)');
+        grad.addColorStop(0.6, 'rgba(0, 0, 0, 0.32)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(cx, matY, matW, 18, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      #drawTapAndStream(ctx, cx, bottomY, pivotY, pxH, snap, dt) {
+        const slideUp = snap.tapRetract * 140;
+        const nozzleX = cx - pxH * 0.24;
+        const nozzleY = bottomY - pxH * 1.18 - slideUp;
+
+        ctx.save();
+        // Tap collar & spout
+        const brassGrad = ctx.createLinearGradient(nozzleX - 18, nozzleY, nozzleX + 18, nozzleY);
+        brassGrad.addColorStop(0, '#6e4d21');
+        brassGrad.addColorStop(0.4, '#e7be75');
+        brassGrad.addColorStop(0.75, '#b6833c');
+        brassGrad.addColorStop(1, '#583c17');
+
+        ctx.fillStyle = brassGrad;
+        ctx.beginPath();
+        ctx.roundRect(nozzleX - 15, nozzleY - 76, 30, 56, 6);
+        ctx.fill();
+
+        // Tap handle (pulls down slightly when pouring)
+        const pullAngle = snap.pouringActive ? 0.36 : 0;
+        ctx.save();
+        ctx.translate(nozzleX, nozzleY - 56);
+        ctx.rotate(pullAngle);
+        ctx.fillStyle = '#1b1410';
+        ctx.strokeStyle = '#d4a359';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-7, -58, 14, 58, 7);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Spout tip
+        ctx.fillStyle = '#d9b06a';
+        ctx.beginPath();
+        ctx.roundRect(nozzleX - 6, nozzleY - 22, 12, 22, [0, 0, 4, 4]);
+        ctx.fill();
+
+        // Active Pouring Stream
+        if (snap.pouringActive) {
+          const streamW = snap.phase === GamePhase.POUR_TOPUP ? 5.5 : 8.5;
+          const liquidY = bottomY - Math.max(0.06, snap.liquidTopNorm) * pxH;
+          const targetY = Math.max(nozzleY + 20, liquidY + 12);
+
+          const streamGrad = ctx.createLinearGradient(nozzleX, nozzleY, nozzleX, targetY);
+          streamGrad.addColorStop(0, '#f3e5cc');
+          streamGrad.addColorStop(0.35, '#a86931');
+          streamGrad.addColorStop(1, '#2a1208');
+
+          ctx.fillStyle = streamGrad;
+          ctx.beginPath();
+          const wobble = Math.sin(this.#time * 38) * 1.1;
+          ctx.moveTo(nozzleX - streamW * 0.5, nozzleY);
+          ctx.lineTo(nozzleX + streamW * 0.5, nozzleY);
+          ctx.lineTo(nozzleX + streamW * 0.42 + wobble, targetY);
+          ctx.lineTo(nozzleX - streamW * 0.42 + wobble, targetY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Splash droplets when pouring too upright
+          const angleErr = Math.max(0, Math.abs(snap.tiltDeg - Config.POUR_OPTIMAL_DEG) - 5);
+          const splashIntensity = snap.phase === GamePhase.POUR_FIRST ? MathUtil.clamp(angleErr / 16, 0, 1) : 0.15;
+          this.#updateAndDrawSplashes(ctx, nozzleX, targetY, splashIntensity, dt);
+        }
+
+        ctx.restore();
+      }
+
+      #updateAndDrawSplashes(ctx, x, y, intensity, dt) {
+        for (const p of this.#splashes) {
+          if (p.life <= 0 && Math.random() < 0.25 + intensity * 0.65) {
+            p.x = x + (Math.random() - 0.5) * 8;
+            p.y = y;
+            p.vx = (Math.random() - 0.5) * (50 + intensity * 120);
+            p.vy = -(40 + Math.random() * (60 + intensity * 110));
+            p.life = 0.25 + Math.random() * 0.22;
+          }
+          if (p.life > 0) {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 420 * dt;
+            p.life -= dt;
+            ctx.fillStyle = `rgba(244, 234, 215, ${MathUtil.clamp(p.life * 2.5, 0, 0.85)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.8 + intensity * 1.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      #traceInteriorPath(ctx, pxH, glass) {
+        const poly = glass.interiorPoly;
+        ctx.beginPath();
+        for (let i = 0; i < poly.length; i++) {
+          const x = poly[i].x * pxH;
+          const y = (0.5 - poly[i].y) * pxH;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+      }
+
+      #drawGlassExteriorExtras(ctx, pxH, glass) {
+        // Tankard handle on the right side
+        if (glass.hasHandle) {
+          const rMid = glass.radiusAt(0.5) * pxH;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(235, 224, 205, 0.26)';
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(rMid + 4, -pxH * 0.24);
+          ctx.bezierCurveTo(rMid + 54, -pxH * 0.24, rMid + 54, pxH * 0.22, rMid + 4, pxH * 0.22);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(255, 250, 240, 0.34)';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(rMid + 10, -pxH * 0.21);
+          ctx.bezierCurveTo(rMid + 46, -pxH * 0.21, rMid + 46, pxH * 0.19, rMid + 10, pxH * 0.19);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Belgian chalice stem & foot
+        if (glass.stemHeightNorm > 0) {
+          const stemH = glass.stemHeightNorm * pxH;
+          const baseY = pxH * 0.5;
+          ctx.save();
+          const stemGrad = ctx.createLinearGradient(-12, baseY, 12, baseY);
+          stemGrad.addColorStop(0, 'rgba(244, 234, 215, 0.15)');
+          stemGrad.addColorStop(0.45, 'rgba(255, 250, 240, 0.34)');
+          stemGrad.addColorStop(1, 'rgba(244, 234, 215, 0.12)');
+          ctx.fillStyle = stemGrad;
+          ctx.beginPath();
+          ctx.moveTo(-10, baseY - 2);
+          ctx.lineTo(10, baseY - 2);
+          ctx.lineTo(7, baseY + stemH - 6);
+          ctx.lineTo(pxH * 0.22, baseY + stemH);
+          ctx.lineTo(pxH * 0.22, baseY + stemH + 7);
+          ctx.lineTo(-pxH * 0.22, baseY + stemH + 7);
+          ctx.lineTo(-pxH * 0.22, baseY + stemH);
+          ctx.lineTo(-7, baseY + stemH - 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      #drawClippedLiquid(ctx, pxH, snap, tiltRad, dt) {
+        const { glass, creamBottomNorm, liquidTopNorm, sloshAngle } = snap;
+        if (liquidTopNorm <= 0.002) return;
+
+        ctx.save();
+        this.#traceInteriorPath(ctx, pxH, glass);
+        ctx.clip();
+
+        // Subtle creamy lacing streaks remaining on glass wall after drinking
+        if (snap.lacingTopNorm > liquidTopNorm + 0.03) {
+          const topY = (0.5 - snap.lacingTopNorm) * pxH;
+          const curY = (0.5 - liquidTopNorm) * pxH;
+          const laceGrad = ctx.createLinearGradient(0, topY, 0, curY);
+          laceGrad.addColorStop(0, 'rgba(244, 234, 215, 0.16)');
+          laceGrad.addColorStop(0.4, 'rgba(244, 234, 215, 0.07)');
+          laceGrad.addColorStop(1, 'rgba(244, 234, 215, 0.02)');
+          ctx.fillStyle = laceGrad;
+          ctx.fillRect(-pxH, topY, pxH * 2, curY - topY);
+
+          // Delicate horizontal lacing rings
+          ctx.strokeStyle = 'rgba(244, 234, 215, 0.13)';
+          ctx.lineWidth = 1.5;
+          for (let i = 0; i < 3; i++) {
+            const ry = MathUtil.lerp(topY + 8, curY - 6, i / 3);
+            ctx.beginPath();
+            ctx.moveTo(-pxH * 0.4, ry);
+            ctx.quadraticCurveTo(0, ry + 3, pxH * 0.4, ry - 1);
+            ctx.stroke();
+          }
+        }
+
+        // Exact rotated horizontal surface cut heights in liquid-horizontal frame
+        const liquidAngle = tiltRad - sloshAngle;
+        const stoutArea = glass.area2DAtHeight(creamBottomNorm);
+        const topArea = glass.area2DAtHeight(liquidTopNorm);
+
+        const yCutStoutNorm = glass.solveTiltedSurfaceY(stoutArea, liquidAngle);
+        const yCutTopNorm = glass.solveTiltedSurfaceY(topArea, liquidAngle);
+
+        // Rotate into liquid-horizontal space (world-level + slosh)
+        ctx.rotate(-liquidAngle);
+
+        const stoutSurfaceY = (0.5 - yCutStoutNorm) * pxH;
+        const topSurfaceY = (0.5 - yCutTopNorm) * pxH;
+        const span = pxH * 1.4;
+
+        // 1. Stout body (transitions from golden-brown nitrogen surge to jet ruby-black)
+        const surgeMix =
+          snap.phase === GamePhase.POUR_FIRST
+            ? 0.85
+            : snap.phase === GamePhase.SURGE_WAIT
+            ? 1 - MathUtil.easeOutCubic(snap.surgeProgress)
+            : snap.phase === GamePhase.SETTLING
+            ? 0.25 * (1 - snap.phaseTime / Config.SETTLE_DURATION_S)
+            : 0;
+
+        const stoutGrad = ctx.createLinearGradient(0, stoutSurfaceY, 0, pxH * 0.8);
+        if (surgeMix > 0.02) {
+          stoutGrad.addColorStop(0, `rgb(${Math.round(14 + 130 * surgeMix)}, ${Math.round(8 + 75 * surgeMix)}, ${Math.round(6 + 32 * surgeMix)})`);
+          stoutGrad.addColorStop(0.45, `rgb(${Math.round(11 + 65 * surgeMix)}, ${Math.round(6 + 34 * surgeMix)}, ${Math.round(5 + 14 * surgeMix)})`);
+          stoutGrad.addColorStop(1, '#090403');
+        } else {
+          stoutGrad.addColorStop(0, '#130805');
+          stoutGrad.addColorStop(0.35, '#0b0504');
+          stoutGrad.addColorStop(1, '#060302');
+        }
+        ctx.fillStyle = stoutGrad;
+        ctx.fillRect(-span, stoutSurfaceY, span * 2, pxH * 1.4);
+
+        // Subtle backlit ruby glow at bottom edges of stout
+        const rubyGrad = ctx.createRadialGradient(0, pxH * 0.35, 10, 0, pxH * 0.35, pxH * 0.42);
+        rubyGrad.addColorStop(0, 'rgba(92, 20, 10, 0.14)');
+        rubyGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = rubyGrad;
+        ctx.fillRect(-span, stoutSurfaceY, span * 2, pxH * 1.2);
+
+        // 2. Nitrogen Micro-Bubble Cascade (active during pour, surge & settle)
+        if (surgeMix > 0.01 || snap.pouringActive) {
+          const alpha = Math.max(surgeMix * 0.55, snap.pouringActive ? 0.5 : 0);
+          ctx.fillStyle = `rgba(224, 185, 130, ${alpha.toFixed(2)})`;
+          for (const b of this.#bubbles) {
+            b.y -= b.vy * dt * (snap.pouringActive ? 1.8 : 1.0);
+            if (b.y < 0) b.y = 1;
+            const bx = (b.x + Math.sin(this.#time * 3 + b.phase) * 0.03) * pxH;
+            const by = stoutSurfaceY + b.y * (pxH * 0.75);
+            ctx.beginPath();
+            ctx.arc(bx, by, b.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 3. Creamy Velvet Head (between topSurfaceY and stoutSurfaceY)
+        const creamH = Math.max(0, stoutSurfaceY - topSurfaceY);
+        if (creamH > 0.5) {
+          const creamGrad = ctx.createLinearGradient(0, topSurfaceY, 0, stoutSurfaceY);
+          creamGrad.addColorStop(0, '#fbf5ea');
+          creamGrad.addColorStop(0.55, '#f0e2c9');
+          creamGrad.addColorStop(0.92, '#dec59d');
+          creamGrad.addColorStop(1, '#c5a273');
+
+          ctx.fillStyle = creamGrad;
+          ctx.fillRect(-span, topSurfaceY - 2, span * 2, creamH + 2);
+
+          // Crisp horizontal boundary highlight where black meets cream (the scoring edge!)
+          ctx.fillStyle = 'rgba(248, 236, 214, 0.25)';
+          ctx.fillRect(-span, stoutSurfaceY - 1, span * 2, 1.5);
+        }
+
+        ctx.restore();
+      }
+
+      #drawGlassShell(ctx, pxH, glass, spilled) {
+        const poly = glass.interiorPoly;
+        const rimR = glass.radiusAt(1) * pxH;
+        const baseR = glass.radiusAt(0) * pxH;
+
+        ctx.save();
+
+        // Heavy glass punt (thick clear base)
+        const baseY = pxH * 0.5;
+        const puntGrad = ctx.createLinearGradient(-baseR, baseY, baseR, baseY);
+        puntGrad.addColorStop(0, 'rgba(244, 234, 215, 0.16)');
+        puntGrad.addColorStop(0.3, 'rgba(255, 250, 240, 0.34)');
+        puntGrad.addColorStop(0.7, 'rgba(244, 234, 215, 0.12)');
+        puntGrad.addColorStop(1, 'rgba(244, 234, 215, 0.24)');
+        ctx.fillStyle = puntGrad;
+        ctx.beginPath();
+        ctx.moveTo(-baseR - 2, baseY - 2);
+        ctx.lineTo(baseR + 2, baseY - 2);
+        ctx.lineTo(baseR * 0.96, baseY + 13);
+        ctx.quadraticCurveTo(0, baseY + 17, -baseR * 0.96, baseY + 13);
+        ctx.closePath();
+        ctx.fill();
+
+        // Optional dimpled texture for the Tankard
+        if (glass.dimpled) {
+          ctx.strokeStyle = 'rgba(244, 234, 215, 0.08)';
+          ctx.lineWidth = 1.2;
+          for (let row = 0; row < 5; row++) {
+            const y = -pxH * 0.34 + row * (pxH * 0.16);
+            for (let col = -2; col <= 2; col++) {
+              const x = col * (pxH * 0.105) + (row % 2 ? pxH * 0.05 : 0);
+              if (Math.abs(x) < glass.radiusAt(0.5) * pxH - 10) {
+                ctx.beginPath();
+                ctx.arc(x, y, pxH * 0.038, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        // Glass outline stroke
+        this.#traceInteriorPath(ctx, pxH, glass);
+        ctx.strokeStyle = 'rgba(244, 234, 215, 0.34)';
+        ctx.lineWidth = 2.4;
+        ctx.stroke();
+
+        // Left specular glass highlight ribbon
+        const steps = 32;
+        ctx.beginPath();
+        for (let i = 2; i <= steps - 1; i++) {
+          const yNorm = i / steps;
+          const x = -glass.radiusAt(yNorm) * pxH * 0.78;
+          const y = (0.5 - yNorm) * pxH;
+          if (i === 2) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(255, 252, 245, 0.18)';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Right thin rim reflection
+        ctx.beginPath();
+        for (let i = 4; i <= steps - 2; i++) {
+          const yNorm = i / steps;
+          const x = glass.radiusAt(yNorm) * pxH * 0.87;
+          const y = (0.5 - yNorm) * pxH;
+          if (i === 4) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = 'rgba(255, 252, 245, 0.10)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Top glass rim ellipse
+        ctx.beginPath();
+        ctx.ellipse(0, -pxH * 0.5, rimR, 4.5, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(248, 240, 224, 0.48)';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // Spill drips down exterior if player over-poured
+        if (spilled) {
+          ctx.fillStyle = 'rgba(244, 234, 215, 0.78)';
+          const dripX = -rimR * 0.55;
+          ctx.beginPath();
+          ctx.roundRect(dripX, -pxH * 0.5, 6, pxH * 0.22, 3);
+          ctx.roundRect(dripX + 12, -pxH * 0.5, 4.5, pxH * 0.14, 2.5);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+
+      #drawPourGuideMark(ctx, pxH, glass) {
+        const markY = (0.5 - Config.FIRST_POUR_TARGET_FILL) * pxH;
+        const r = glass.radiusAt(Config.FIRST_POUR_TARGET_FILL) * pxH;
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(212, 163, 89, 0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-r + 6, markY);
+        ctx.lineTo(r - 6, markY);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(236, 195, 124, 0.85)';
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('FILL', r + 8, markY + 3.5);
+        ctx.restore();
+      }
+
+      /**
+       * Draws the hero pub-stout 'G' logo using exact geometric vectors so the
+       * horizontal crossbar sits at LITERALLY y = (0.5 - glass.gTargetNorm) * pxH
+       * with zero cross-browser font-baseline variance.
+       */
+      #drawEmblemG(ctx, pxH, glass) {
+        const gCenterY = (0.5 - glass.gTargetNorm) * pxH;
+        const R = pxH * 0.068; // Radius of the G glyph
+
+        ctx.save();
+        // Subtle engraved harp flourish above the G
+        const harpY = gCenterY - R * 2.15;
+        ctx.strokeStyle = 'rgba(236, 195, 124, 0.62)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(-R * 0.42, harpY - R * 0.55);
+        ctx.lineTo(-R * 0.42, harpY + R * 0.55);
+        ctx.quadraticCurveTo(R * 0.48, harpY + R * 0.42, R * 0.48, harpY - R * 0.3);
+        ctx.quadraticCurveTo(R * 0.05, harpY - R * 0.72, -R * 0.42, harpY - R * 0.55);
+        ctx.stroke();
+
+        // Harp strings
+        ctx.lineWidth = 0.75;
+        ctx.strokeStyle = 'rgba(236, 195, 124, 0.42)';
+        for (let i = -1; i <= 1; i++) {
+          const sx = i * R * 0.16;
+          ctx.beginPath();
+          ctx.moveTo(sx, harpY - R * 0.42);
+          ctx.lineTo(sx, harpY + R * 0.38);
+          ctx.stroke();
+        }
+
+        // Exact Vector 'G' — High-contrast etched cream-gold with dark hairline halo
+        const drawGPath = () => {
+          ctx.beginPath();
+          // Outer C-arc of the G (opening on the right)
+          ctx.arc(0, gCenterY, R, -0.22 * Math.PI, -1.78 * Math.PI, true);
+        };
+
+        // Dark contrast halo so G reads crisply over both cream and black stout
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        drawGPath();
+        ctx.strokeStyle = 'rgba(11, 8, 6, 0.72)';
+        ctx.lineWidth = R * 0.34;
+        ctx.stroke();
+
+        // Crossbar halo — anchored DEAD-CENTRE on gCenterY
+        ctx.beginPath();
+        ctx.moveTo(0, gCenterY);
+        ctx.lineTo(R * 1.02, gCenterY);
+        ctx.lineTo(R * 1.02, gCenterY + R * 0.56);
+        ctx.strokeStyle = 'rgba(11, 8, 6, 0.72)';
+        ctx.lineWidth = R * 0.32;
+        ctx.stroke();
+
+        // Cream-gold metallic foreground stroke
+        drawGPath();
+        ctx.strokeStyle = '#f5e8cf';
+        ctx.lineWidth = R * 0.21;
+        ctx.stroke();
+
+        // Exact horizontal crossbar at y === gCenterY
+        ctx.beginPath();
+        ctx.moveTo(0, gCenterY);
+        ctx.lineTo(R * 1.0, gCenterY);
+        ctx.lineTo(R * 1.0, gCenterY + R * 0.54);
+        ctx.strokeStyle = '#f5e8cf';
+        ctx.lineWidth = R * 0.20;
+        ctx.stroke();
+
+        // Tiny serif accent below G
+        ctx.fillStyle = 'rgba(236, 195, 124, 0.72)';
+        ctx.font = `700 ${Math.round(R * 0.42)}px "Inter", sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText('STOUT · EST. 1759', 0, gCenterY + R * 1.68);
+
+        ctx.restore();
+      }
+
+      /** Draws the animated brass caliper between the G crossbar and bottom of the cream */
+      #drawCaliper(ctx, cx, bottomY, pxH, snap) {
+        const p = snap.caliperProgress;
+        const gY = bottomY - snap.glass.gTargetNorm * pxH;
+        const creamY = bottomY - snap.creamBottomNorm * pxH;
+        const r = snap.glass.radiusAt(snap.glass.gTargetNorm) * pxH;
+
+        ctx.save();
+        ctx.globalAlpha = p;
+
+        // Dashed target line extending from the G crossbar
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(236, 195, 124, 0.85)';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.9, gY);
+        ctx.lineTo(cx + r * 1.08, gY);
+        ctx.stroke();
+
+        // Solid measurement line along bottom of cream
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 0.9, creamY);
+        ctx.lineTo(cx + r * 1.08, creamY);
+        ctx.stroke();
+
+        // Vertical caliper jaw on the right side
+        const jawX = cx + r * 1.06;
+        ctx.strokeStyle = '#ecc37c';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(jawX, gY);
+        ctx.lineTo(jawX, creamY);
+        ctx.stroke();
+
+        // Jaw ticks
+        ctx.beginPath();
+        ctx.moveTo(jawX - 4, gY);
+        ctx.lineTo(jawX + 4, gY);
+        ctx.moveTo(jawX - 4, creamY);
+        ctx.lineTo(jawX + 4, creamY);
+        ctx.stroke();
+
+        // Inline mm tag right beside the caliper
+        const midY = (gY + creamY) * 0.5;
+        const displayedMm = (snap.result.absErrorMm * p).toFixed(1);
+        ctx.fillStyle = 'rgba(11, 9, 8, 0.88)';
+        ctx.strokeStyle = 'rgba(236, 195, 124, 0.7)';
+        ctx.lineWidth = 1;
+        const tagW = 46;
+        const tagH = 16;
+        ctx.beginPath();
+        ctx.roundRect(jawX + 6, midY - tagH * 0.5, tagW, tagH, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ecc37c';
+        ctx.font = '700 8.5px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${displayedMm}mm`, jawX + 6 + tagW * 0.5, midY + 3);
+
+        ctx.restore();
+      }
+
+      /** Draws the sleek bottom tilt arc indicator showing live angle & sweet spot */
+      #drawTiltGauge(ctx, W, H, snap) {
+        const cx = W * 0.5;
+        const cy = H - 62;
+        const radius = Math.min(130, W * 0.34);
+
+        const degToArc = (deg) => -Math.PI * 0.5 + MathUtil.degToRad(MathUtil.clamp(deg, -45, 45) * 1.15);
+
+        ctx.save();
+
+        // Base arc track
+        ctx.beginPath();
+        ctx.arc(cx, cy + radius * 0.65, radius, degToArc(-45), degToArc(45));
+        ctx.strokeStyle = 'rgba(244, 234, 215, 0.14)';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Phase-relevant active target zone highlight
+        if (snap.phase === GamePhase.POUR_FIRST) {
+          const inSweet = Math.abs(snap.tiltDeg - Config.POUR_OPTIMAL_DEG) <= Config.POUR_SWEET_TOLERANCE_DEG;
+          ctx.beginPath();
+          ctx.arc(
+            cx,
+            cy + radius * 0.65,
+            radius,
+            degToArc(Config.POUR_OPTIMAL_DEG - Config.POUR_SWEET_TOLERANCE_DEG),
+            degToArc(Config.POUR_OPTIMAL_DEG + Config.POUR_SWEET_TOLERANCE_DEG)
+          );
+          ctx.strokeStyle = inSweet ? '#4da870' : 'rgba(212, 163, 89, 0.65)';
+          ctx.lineWidth = 7;
+          ctx.stroke();
+        } else if (snap.phase === GamePhase.POUR_TOPUP) {
+          ctx.beginPath();
+          ctx.arc(cx, cy + radius * 0.65, radius, degToArc(-26), degToArc(-12));
+          ctx.strokeStyle = 'rgba(212, 163, 89, 0.72)';
+          ctx.lineWidth = 7;
+          ctx.stroke();
+        } else if (snap.phase === GamePhase.READY_TO_DRINK || snap.phase === GamePhase.DRINKING) {
+          ctx.beginPath();
+          ctx.arc(cx, cy + radius * 0.65, radius, degToArc(Config.DRINK_ENTER_DEG), degToArc(Config.MAX_EFFECTIVE_TILT_DEG));
+          ctx.strokeStyle = snap.phase === GamePhase.DRINKING ? '#ecc37c' : 'rgba(212, 163, 89, 0.55)';
+          ctx.lineWidth = 7;
+          ctx.stroke();
+        }
+
+        // Upright center tick
+        const topX = cx;
+        const topY = cy + radius * 0.65 - radius;
+        ctx.strokeStyle = 'rgba(244, 234, 215, 0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(topX, topY - 6);
+        ctx.lineTo(topX, topY + 6);
+        ctx.stroke();
+
+        // Live tilt needle dot
+        const needleA = degToArc(snap.tiltDeg);
+        const nx = cx + Math.cos(needleA) * radius;
+        const ny = cy + radius * 0.65 + Math.sin(needleA) * radius;
+
+        ctx.fillStyle = '#f4ead7';
+        ctx.shadowColor = 'rgba(236, 195, 124, 0.75)';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(nx, ny, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Subtle labels on left/right ends
+        ctx.font = '600 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(185, 170, 148, 0.72)';
+        ctx.textAlign = 'right';
+        ctx.fillText('← POUR', cx - radius * 0.85, cy + 4);
+        ctx.textAlign = 'left';
+        ctx.fillText('DRINK →', cx + radius * 0.85, cy + 4);
+
+        // Live angle readout
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(244, 234, 215, 0.8)';
+        ctx.fillText(`${Math.round(snap.tiltDeg)}°`, cx, topY + 22);
+
+        ctx.restore();
+      }
+    }
+
+    /* =========================================================================
+       MODULE 9: SHARE SERVICE — WhatsApp Card Formatting & Native Share API
+       ========================================================================= */
+    class ShareService {
+      static formatResultText(result, streak, isPractice) {
+        const dirText =
+          result.absErrorMm === 0
+            ? 'dead on'
+            : result.signedErrorMm > 0
+            ? `${result.absErrorMm.toFixed(1)}mm high`
+            : `${result.absErrorMm.toFixed(1)}mm low`;
+
+        const header = isPractice
+          ? `🍺 Split the G (Practice · ${result.glassName})`
+          : `🍺 Split the G #${result.dayNumber} · ${result.glassName}`;
+
+        const gRow =
+          result.absErrorMm <= 0.5
+            ? '━━G━━ 🎯 DEAD ON'
+            : result.signedErrorMm > 0
+            ? `⬜⬜⬜ ◀ ${result.absErrorMm.toFixed(1)}mm high\n━━G━━`
+            : `━━G━━\n⬛⬛⬛ ◀ ${result.absErrorMm.toFixed(1)}mm low`;
+
+        const lines = [
+          header,
+          `🎯 ${dirText} — ${result.rankTitle}`,
+          `🫧 Pour: ${result.pourBadge}`,
+          '⬜⬜⬜',
+          gRow,
+          '⬛⬛⬛',
+        ];
+        if (!isPractice && streak > 0) {
+          lines.push(`🔥 Streak: ${streak}`);
+        }
+        return lines.join('\n');
+      }
+
+      static async share(text) {
+        if (navigator.share) {
+          try {
+            await navigator.share({ text });
+            return 'shared';
+          } catch (err) {
+            if (err && err.name === 'AbortError') return 'cancelled';
+          }
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return 'copied';
+          } catch {
+            // Fall through to legacy copy
+          }
+        }
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return 'copied';
+        } catch {
+          return 'failed';
+        }
+      }
+    }
+
+    /* =========================================================================
+       MODULE 10: APP CONTROLLER — Composition Root & UI Orchestrator
+       ========================================================================= */
+    class AppController {
+      #storage;
+      #audio;
+      #input;
+      #renderer;
+      #sim;
+
+      #todayKey;
+      #dayNumber;
+      #dailyGlass;
+      #activeGlass;
+      #lastFrameTime = 0;
+      #toastTimer = null;
+
+      #dom = {};
+
+      constructor() {
+        this.#cacheDom();
+
+        this.#todayKey = DailySeedService.getLocalDateKey();
+        this.#dayNumber = DailySeedService.getDayNumber(this.#todayKey);
+        const dailyIdx = DailySeedService.pickDailyGlassIndex(this.#dayNumber, GlassCatalog.count());
+        this.#dailyGlass = GlassCatalog.at(dailyIdx);
+        this.#activeGlass = this.#dailyGlass;
+
+        this.#storage = new StorageRepository();
+        this.#audio = new AudioSynthesizer(this.#storage.getSoundEnabled());
+        this.#renderer = new PintRenderer(this.#dom.canvas);
+        this.#input = new InputController(this.#dom.canvas, (mode) => this.#syncInputModeUI(mode));
+        this.#sim = new PintSimulation(this.#dailyGlass, this.#audio, {
+          onPhaseChange: (phase, snap) => this.#handlePhaseChange(phase, snap),
+          onComplete: (result, isPractice) => this.#handleRunComplete(result, isPractice),
+        });
+
+        this.#bindEvents();
+        this.#renderGlassPicker();
+        this.#syncSoundUI();
+        this.#syncTaproomUI();
+
+        // Show concise rules once on first-ever visit
+        if (!this.#storage.hasSeenRules()) {
+          this.#openModal('modal-rules');
+          this.#storage.markRulesSeen();
+        }
+
+        this.#lastFrameTime = performance.now();
+        requestAnimationFrame((t) => this.#loop(t));
+      }
+
+      #cacheDom() {
+        const byId = (id) => document.getElementById(id);
+        this.#dom = {
+          canvas: byId('game-canvas'),
+          headerDay: byId('header-day'),
+          btnRezero: byId('btn-rezero'),
+          btnSound: byId('btn-sound'),
+          iconSoundOn: byId('icon-sound-on'),
+          iconSoundOff: byId('icon-sound-off'),
+          btnStats: byId('btn-stats'),
+          btnRules: byId('btn-rules'),
+          screenTaproom: byId('screen-taproom'),
+          screenBar: byId('screen-bar'),
+          screenVerdict: byId('screen-verdict'),
+          taproomDateLabel: byId('taproom-date-label'),
+          taproomGlassName: byId('taproom-glass-name'),
+          taproomGlassMeta: byId('taproom-glass-meta'),
+          taproomGlassNote: byId('taproom-glass-note'),
+          taproomStreak: byId('taproom-streak'),
+          taproomBest: byId('taproom-best'),
+          taproomStatus: byId('taproom-status'),
+          btnPullPint: byId('btn-pull-pint'),
+          taproomPlayedActions: byId('taproom-played-actions'),
+          btnViewVerdict: byId('btn-view-verdict'),
+          btnStartPractice: byId('btn-start-practice'),
+          hudCue: byId('hud-cue'),
+          hudPhase: byId('hud-phase'),
+          hudInstruction: byId('hud-instruction'),
+          btnInputMode: byId('btn-input-mode'),
+          inputModeLabel: byId('input-mode-label'),
+          verdictRank: byId('verdict-rank'),
+          verdictSub: byId('verdict-sub'),
+          verdictMm: byId('verdict-mm'),
+          verdictDir: byId('verdict-dir'),
+          verdictPills: byId('verdict-pills'),
+          btnShare: byId('btn-share'),
+          btnVerdictPractice: byId('btn-verdict-practice'),
+          btnVerdictHome: byId('btn-verdict-home'),
+          practicePicker: byId('practice-picker'),
+          glassChips: byId('glass-chips'),
+          statPlayed: byId('stat-played'),
+          statStreak: byId('stat-streak'),
+          statBest: byId('stat-best'),
+          statAvg: byId('stat-avg'),
+          statsHistory: byId('stats-history'),
+          toast: byId('toast'),
+        };
+      }
+
+      #bindEvents() {
+        window.addEventListener('resize', () => this.#renderer.resize());
+
+        this.#dom.btnPullPint.addEventListener('click', () => this.#startSession(this.#dailyGlass, false));
+
+        this.#dom.btnViewVerdict.addEventListener('click', () => {
+          const saved = this.#storage.getDailyResult(this.#todayKey);
+          if (saved) {
+            this.#activeGlass = GlassCatalog.byId(saved.glassId);
+            this.#sim.restoreVerdict(this.#activeGlass, saved);
+            this.#populateVerdictUI(saved, false);
+            this.#showScreen('verdict');
+          }
+        });
+
+        this.#dom.btnStartPractice.addEventListener('click', () => {
+          this.#startSession(this.#dailyGlass, true);
+        });
+
+        this.#dom.btnVerdictPractice.addEventListener('click', () => {
+          this.#dom.practicePicker.classList.toggle('hidden');
+        });
+
+        this.#dom.btnVerdictHome.addEventListener('click', () => {
+          this.#dom.practicePicker.classList.add('hidden');
+          this.#sim.resetToIdle(this.#dailyGlass);
+          this.#syncTaproomUI();
+          this.#showScreen('taproom');
+        });
+
+        this.#dom.btnShare.addEventListener('click', async () => {
+          const snap = this.#sim.getSnapshot();
+          if (!snap.result) return;
+          const stats = this.#storage.getStats();
+          const text = ShareService.formatResultText(snap.result, stats.currentStreak, snap.isPractice);
+          const outcome = await ShareService.share(text);
+          if (outcome === 'copied') this.#showToast('Score card copied to clipboard!');
+          else if (outcome === 'shared') this.#showToast('Pint shared!');
+          else if (outcome === 'failed') this.#showToast('Could not copy score card.');
+        });
+
+        this.#dom.btnInputMode.addEventListener('click', () => {
+          this.#input.toggleMode();
+        });
+
+        this.#dom.btnRezero.addEventListener('click', () => {
+          this.#input.calibrateNeutral();
+          this.#showToast('Upright angle recalibrated');
+        });
+
+        this.#dom.btnSound.addEventListener('click', () => {
+          const next = !this.#storage.getSoundEnabled();
+          this.#storage.setSoundEnabled(next);
+          this.#audio.setEnabled(next);
+          this.#audio.unlock();
+          this.#syncSoundUI();
+        });
+
+        this.#dom.btnRules.addEventListener('click', () => this.#openModal('modal-rules'));
+        this.#dom.btnStats.addEventListener('click', () => {
+          this.#populateStatsModal();
+          this.#openModal('modal-stats');
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => this.#closeModal(btn.dataset.closeModal));
+        });
+
+        document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+          backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) this.#closeModal(backdrop.id);
+          });
+        });
+      }
+
+      async #startSession(glass, isPractice) {
+        this.#audio.unlock();
+        const hasMotion = await this.#input.requestMotionAndCalibrate();
+        this.#input.resetAngle();
+        this.#activeGlass = glass;
+        this.#dom.practicePicker.classList.add('hidden');
+        this.#sim.startPour(glass, isPractice);
+        this.#showScreen('bar');
+
+        if (!hasMotion) {
+          this.#showToast('Drag left/right (or use ← / → keys) to tilt');
+        }
+      }
+
+      #handlePhaseChange(phase) {
+        const d = this.#dom;
+        const isMotion = this.#input.mode === 'motion';
+
+        // Show re-zero button only during active motion-controlled phases
+        const allowRezero =
+          isMotion && (phase === GamePhase.POUR_FIRST || phase === GamePhase.READY_TO_DRINK);
+        d.btnRezero.classList.toggle('hidden', !allowRezero);
+
+        d.hudCue.classList.remove('highlight');
+
+        switch (phase) {
+          case GamePhase.POUR_FIRST:
+            d.hudPhase.textContent = 'PHASE 1 · FIRST POUR';
+            d.hudInstruction.textContent = 'Tilt left (~35°) to pour to the fill line';
+            break;
+          case GamePhase.SURGE_WAIT:
+            d.hudPhase.textContent = 'THE SURGE';
+            d.hudInstruction.textContent = 'Hold steady — letting the nitrogen cascade settle…';
+            break;
+          case GamePhase.POUR_TOPUP:
+            d.hudPhase.textContent = 'PHASE 2 · TOP UP';
+            d.hudInstruction.textContent = 'Gentle tilt left to dome cream at the rim';
+            d.hudCue.classList.add('highlight');
+            break;
+          case GamePhase.READY_TO_DRINK:
+            d.hudPhase.textContent = 'THE SPLIT';
+            d.hudInstruction.textContent = 'Tilt right for ONE gulp — straighten to stop';
+            d.hudCue.classList.add('highlight');
+            break;
+          case GamePhase.DRINKING:
+            d.hudPhase.textContent = 'DRINKING…';
+            d.hudInstruction.textContent = 'Straighten upright to lock your split!';
+            d.hudCue.classList.add('highlight');
+            break;
+          case GamePhase.SETTLING:
+            d.hudPhase.textContent = 'SETTLING';
+            d.hudInstruction.textContent = 'Watch the cream line creep…';
+            break;
+          case GamePhase.ZOOM_REVEAL:
+            d.hudPhase.textContent = 'MEASURING';
+            d.hudInstruction.textContent = 'Checking the bottom of the cream…';
+            break;
+          default:
+            break;
+        }
+      }
+
+      #handleRunComplete(result, isPractice) {
+        if (!isPractice) {
+          this.#storage.recordDailyResult(result);
+        }
+        this.#populateVerdictUI(result, isPractice);
+        this.#showScreen('verdict');
+      }
+
+      #populateVerdictUI(result, isPractice) {
+        const d = this.#dom;
+        d.verdictRank.textContent = result.rankTitle;
+        d.verdictSub.textContent = result.rankNote;
+        d.verdictMm.textContent = `${result.absErrorMm.toFixed(1)} mm`;
+        d.verdictDir.textContent =
+          result.absErrorMm === 0 ? 'DEAD ON' : result.signedErrorMm > 0 ? 'HIGH' : 'LOW';
+
+        d.verdictPills.innerHTML = '';
+        const pills = [
+          { label: isPractice ? 'Practice' : `Daily #${result.dayNumber}`, cls: '' },
+          { label: result.glassName, cls: '' },
+          { label: `Pour: ${result.pourBadge}`, cls: result.pourTone },
+        ];
+        for (const p of pills) {
+          const span = document.createElement('span');
+          span.className = `pill ${p.cls}`.trim();
+          span.textContent = p.label;
+          d.verdictPills.appendChild(span);
+        }
+
+        // Highlight active glass chip
+        this.#dom.glassChips.querySelectorAll('.glass-chip').forEach((chip) => {
+          chip.classList.toggle('selected', chip.dataset.glassId === result.glassId);
+        });
+      }
+
+      #syncTaproomUI() {
+        const d = this.#dom;
+        const stats = this.#storage.getStats();
+        const daily = this.#storage.getDailyResult(this.#todayKey);
+
+        d.headerDay.textContent = `#${this.#dayNumber}`;
+        d.taproomDateLabel.textContent = `DAILY PINT #${this.#dayNumber} · ${this.#todayKey}`;
+        d.taproomGlassName.textContent = this.#dailyGlass.name;
+        d.taproomGlassMeta.textContent = `${this.#dailyGlass.capacityMl} ml · ${this.#dailyGlass.heightMm} mm`;
+        d.taproomGlassNote.textContent = this.#dailyGlass.note;
+        d.taproomStreak.textContent = String(stats.currentStreak);
+        d.taproomBest.textContent = stats.bestAbsMm !== null ? `${stats.bestAbsMm.toFixed(1)} mm` : '—';
+
+        if (daily) {
+          d.taproomStatus.textContent = `Today: ${daily.absErrorMm.toFixed(1)} mm`;
+          d.btnPullPint.classList.add('hidden');
+          d.taproomPlayedActions.classList.remove('hidden');
+        } else {
+          d.taproomStatus.textContent = 'Ready to pull';
+          d.btnPullPint.classList.remove('hidden');
+          d.taproomPlayedActions.classList.add('hidden');
+        }
+      }
+
+      #syncSoundUI() {
+        const on = this.#storage.getSoundEnabled();
+        this.#dom.iconSoundOn.classList.toggle('hidden', !on);
+        this.#dom.iconSoundOff.classList.toggle('hidden', on);
+      }
+
+      #syncInputModeUI(mode) {
+        const isDrag = mode === 'drag';
+        this.#dom.btnInputMode.classList.toggle('drag', isDrag);
+        this.#dom.inputModeLabel.textContent = isDrag ? 'Drag / Keys to Tilt' : 'Phone Tilt Active';
+      }
+
+      #renderGlassPicker() {
+        const container = this.#dom.glassChips;
+        container.innerHTML = '';
+        for (const glass of GlassCatalog.all()) {
+          const btn = document.createElement('button');
+          btn.className = 'glass-chip';
+          btn.dataset.glassId = glass.id;
+          btn.textContent = glass.name;
+          btn.addEventListener('click', () => this.#startSession(glass, true));
+          container.appendChild(btn);
+        }
+      }
+
+      #populateStatsModal() {
+        const stats = this.#storage.getStats();
+        const d = this.#dom;
+        d.statPlayed.textContent = String(stats.played);
+        d.statStreak.textContent = String(stats.currentStreak);
+        d.statBest.textContent = stats.bestAbsMm !== null ? `${stats.bestAbsMm.toFixed(1)} mm` : '—';
+        d.statAvg.textContent = stats.avgAbsMm !== null ? `${stats.avgAbsMm.toFixed(1)} mm` : '—';
+
+        d.statsHistory.innerHTML = '';
+        if (stats.history.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'history-row';
+          empty.textContent = 'No daily pints logged yet.';
+          d.statsHistory.appendChild(empty);
+          return;
+        }
+
+        for (const row of stats.history) {
+          const div = document.createElement('div');
+          div.className = 'history-row';
+          const left = document.createElement('span');
+          left.textContent = `#${row.dayNumber} · ${row.glassName}`;
+          const right = document.createElement('strong');
+          right.textContent = `${row.absErrorMm.toFixed(1)} mm`;
+          div.append(left, right);
+          d.statsHistory.appendChild(div);
+        }
+      }
+
+      #showScreen(name) {
+        this.#dom.screenTaproom.classList.toggle('active', name === 'taproom');
+        this.#dom.screenBar.classList.toggle('active', name === 'bar');
+        this.#dom.screenVerdict.classList.toggle('active', name === 'verdict');
+      }
+
+      #openModal(id) {
+        document.getElementById(id)?.classList.add('open');
+      }
+
+      #closeModal(id) {
+        document.getElementById(id)?.classList.remove('open');
+      }
+
+      #showToast(msg) {
+        const toast = this.#dom.toast;
+        toast.textContent = msg;
+        toast.classList.add('visible');
+        clearTimeout(this.#toastTimer);
+        this.#toastTimer = setTimeout(() => toast.classList.remove('visible'), 2300);
+      }
+
+      #loop(now) {
+        const dt = Math.min((now - this.#lastFrameTime) / 1000, Config.MAX_FRAME_DT);
+        this.#lastFrameTime = now;
+
+        this.#input.update(dt);
+        this.#sim.update(dt, this.#input.angleDeg);
+        this.#renderer.render(this.#sim.getSnapshot(), dt);
+
+        requestAnimationFrame((t) => this.#loop(t));
+      }
+    }
+
+    // Bootstrap application safely once DOM is ready
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        new AppController();
+      } catch (err) {
+        console.error('Failed to initialise Split the G:', err);
+      }
+    });
+  </script>
+</body>
+</html>
